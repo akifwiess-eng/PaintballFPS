@@ -98,6 +98,79 @@
     /* =========================================
        YATAY UYUMLU TAKIM SEÇME & LOBİ EKRANI
        ========================================= */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(30, 58, 138, 0.92), rgba(2, 6, 23, 0.97));
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      padding: 16px;
+    }
+    #authOverlay.hidden { display: none; }
+    .auth-card {
+      width: min(410px, 94vw);
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    }
+    .auth-card h2 {
+      font-size: 18px;
+      text-align: center;
+      color: #f8fafc;
+      letter-spacing: 0.4px;
+    }
+    .auth-sub {
+      font-size: 12px;
+      text-align: center;
+      color: #94a3b8;
+      margin-top: -6px;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: rgba(30, 41, 59, 0.8);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .auth-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: #f87171;
+    }
+    .auth-msg.ok { color: #4ade80; }
+    .auth-submit {
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, #16a34a, #059669);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
     #lobbyOverlay {
       position: fixed;
       inset: 0;
@@ -332,6 +405,69 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .mp-btn.quick {
+      background: linear-gradient(135deg, #16a34a, #059669);
+    }
+    .mp-btn.public {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    }
+    #publicRoomsModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 16px;
+    }
+    #publicRoomsModal.show { display: flex; }
+    .pub-rooms-card {
+      width: min(560px, 95vw);
+      max-height: 84vh;
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .pub-rooms-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 52vh;
+      padding-right: 4px;
+    }
+    .pub-room-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .pub-room-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pub-room-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .pub-room-sub {
+      font-size: 11px;
+      color: #94a3b8;
     }
     .mp-btn.host {
       background: #0369a1;
@@ -1606,14 +1742,42 @@
     <p>Paintball Arena 3D sadece yatay ekran modunda oynanır. Devam etmek için cihazınızı yan çevirin.</p>
   </div>
 
+  <!-- KULLANICI ADI & ŞİFRE GİRİŞ EKRANI -->
+  <div id="authOverlay">
+    <div class="auth-card">
+      <h2>🎨 PAINTBALL ARENA 3D</h2>
+      <div class="auth-sub">Devam etmek için kullanıcı adı ve şifreyle giriş yap (E-posta gerekmez)</div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="authTabLogin" type="button">🔑 Giriş Yap</button>
+        <button class="auth-tab" id="authTabRegister" type="button">✨ Hesap Oluştur</button>
+      </div>
+
+      <div class="input-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="authUsernameInput" class="lobby-input" placeholder="Örn: AkifTR" maxlength="14" autocomplete="username" />
+      </div>
+
+      <div class="input-group">
+        <label>Şifre</label>
+        <input type="password" id="authPasswordInput" class="lobby-input" placeholder="En az 4 karakter" maxlength="24" autocomplete="current-password" />
+      </div>
+
+      <div class="auth-msg" id="authMsg"></div>
+      <button class="auth-submit" id="authSubmitBtn" type="button">🔑 GİRİŞ YAP</button>
+    </div>
+  </div>
+
   <!-- MAÇ ÖNCESİ TAKIM SEÇME & LOBİ EKRANI -->
   <div id="lobbyOverlay">
     <div class="lobby-card">
       <div class="lobby-header">
         <h1>🎨 PAINTBALL ARENA 3D</h1>
         <div class="lobby-badges">
+          <span class="lobby-badge" id="lobbyAccountBadge">👤 Misafir</span>
           <span class="lobby-badge bank" id="lobbyBankBadge">💰 Kayıtlı: 0 TL</span>
           <span class="lobby-badge" id="lobbyMapBadge">⚽ Halısaha • 6v6</span>
+          <button class="sb-close" id="logoutBtn" type="button" style="background:#dc2626; padding:5px 10px; font-size:11px;">🚪 Çıkış</button>
         </div>
       </div>
 
@@ -1621,7 +1785,7 @@
         <div class="lobby-col">
           <div class="input-group">
             <label>Oyuncu Adın</label>
-            <input type="text" id="playerNameInput" class="lobby-input" value="Oyuncu_TR" maxlength="14" />
+            <input type="text" id="playerNameInput" class="lobby-input" value="Oyuncu_TR" maxlength="14" readonly disabled style="opacity:0.75; cursor:not-allowed;" title="Hesap adınla kilitli" />
           </div>
 
           <div class="input-group">
@@ -1663,16 +1827,21 @@
         <div class="lobby-col">
           <div class="mp-box">
             <div class="mp-title">
-              <span>🌐 Arkadaşlarla Oyna</span>
+              <span>🌐 Online Çok Oyunculu</span>
               <span id="mpBadge">Tek / Botlu</span>
             </div>
             <div class="mp-row">
-              <button class="mp-btn host" id="hostRoomBtn">Oda Kur</button>
+              <button class="mp-btn host" id="hostRoomBtn">Özel Oda Kur</button>
               <input type="text" id="roomCodeInput" class="lobby-input" placeholder="Oda Kodu" maxlength="6" style="padding: 6px 9px; font-size: 12px;" />
               <button class="mp-btn" id="joinRoomBtn">Katıl</button>
             </div>
+            <div class="mp-row" style="margin-top:6px;">
+              <button class="mp-btn quick" id="quickMatchBtn" style="flex:1;">⚡ Hızlı Maç</button>
+              <button class="mp-btn public" id="openRoomsBtn" style="flex:1;">🌐 Açık Odalar</button>
+              <button class="mp-btn host" id="hostPublicRoomBtn" style="flex:1;">📢 Açık Oda Kur</button>
+            </div>
             <div class="mp-status" id="mpStatus">
-              Tek başına 6v6 botlarla başlayabilir veya "Oda Kur" ile kod oluşturup arkadaşlarını davet edebilirsin.
+              Arkadaşlarınla özel kodla oyna veya "⚡ Hızlı Maç" / "🌐 Açık Odalar" ile rastgele oyuncularla eşleş!
             </div>
           </div>
 
@@ -1682,6 +1851,21 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- AÇIK ODALAR MODALI -->
+  <div id="publicRoomsModal">
+    <div class="pub-rooms-card">
+      <div class="sb-header">
+        <h3>🌐 AÇIK ODALAR (HERKESE AÇIK)</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="sb-close" id="refreshPublicRoomsBtn" style="background:#0284c7;">🔄 Yenile</button>
+          <button class="sb-close" id="closePublicRoomsBtn">Kapat ✕</button>
+        </div>
+      </div>
+      <div class="mp-status" id="pubRoomsStatus">Açık odalar taranıyor...</div>
+      <div class="pub-rooms-list" id="pubRoomsList"></div>
     </div>
   </div>
 
@@ -1914,7 +2098,7 @@
     <div class="streak-bar">
       <button class="streak-btn" id="streak3">⚡ Hız (3)</button>
       <button class="streak-btn" id="streak5">🤖 Taret (5) [0/5]</button>
-      <button class="streak-btn" id="streak7">💣 BUUM (7)</button>
+      <button class="streak-btn" id="streak7">💣 BUUM (20)</button>
     </div>
     <div class="weapon-bar" id="weaponBar">
       <button class="weapon-btn active" data-weapon="pistol" id="slotBtnPistol">Klasik Marker P1</button>
@@ -2972,6 +3156,168 @@
         });
       }
 
+      destroyPeer() {
+        if (this.peer) {
+          try { this.peer.destroy(); } catch (_) {}
+          this.peer = null;
+        }
+        this.connections.clear();
+        this.peerToClientId.clear();
+        this.remotePlayers.clear();
+      }
+
+      hostPublicRoom(mapId, slot, getLocalInfo, onStatus, onReady) {
+        if (typeof Peer === 'undefined') {
+          onStatus('Çevrimdışı mod: PeerJS yüklenemedi.');
+          return;
+        }
+        this.destroyPeer();
+        const peerId = `halisaha-pb-pub-${mapId}-${slot}`;
+        this.roomCode = `PUB-${mapId.toUpperCase()}-${slot}`;
+        this.isHost = true;
+        onStatus(`🌐 Açık oda kuruluyor (${MAP_CONFIG.name} #${slot})...`);
+
+        this.peer = new Peer(peerId);
+        this.peer.on('open', () => {
+          document.getElementById('mpBadge').textContent = `Açık #${slot}`;
+          onStatus(`✅ Açık Oda Hazır (${MAP_CONFIG.name} #${slot})! Rastgele oyuncular ve arkadaşların "Açık Odalar"dan katılabilir.`);
+          if (onReady) onReady(slot);
+        });
+
+        this.peer.on('connection', (conn) => {
+          if (conn.metadata && conn.metadata.probe) {
+            conn.on('open', () => {
+              const info = getLocalInfo();
+              conn.send({
+                type: 'room_meta',
+                mapId,
+                slot,
+                peerId,
+                hostName: info.name || 'Oyuncu_TR',
+                playerCount: 1 + this.remotePlayers.size,
+                maxPlayers: 12,
+              });
+              setTimeout(() => { try { conn.close(); } catch (_) {} }, 250);
+            });
+            return;
+          }
+          this.setupConnection(conn, getLocalInfo, onStatus);
+        });
+
+        this.peer.on('error', (err) => {
+          if (err.type === 'unavailable-id' && slot < 6) {
+            this.hostPublicRoom(mapId, slot + 1, getLocalInfo, onStatus, onReady);
+          } else {
+            onStatus(`Bağlantı uyarısı (${err.type}). Botlarla oyuna devam edebilirsin.`);
+          }
+        });
+      }
+
+      joinPublicRoom(peerId, mapId, getLocalInfo, onStatus, onJoined) {
+        if (typeof Peer === 'undefined') {
+          onStatus('Çevrimdışı mod: PeerJS yüklenemedi.');
+          return;
+        }
+        this.destroyPeer();
+        this.roomCode = peerId;
+        this.isHost = false;
+        onStatus('🌐 Açık odaya bağlanılıyor...');
+
+        this.peer = new Peer();
+        this.peer.on('open', () => {
+          const conn = this.peer.connect(peerId, { reliable: false });
+          this.setupConnection(conn, getLocalInfo, onStatus);
+          if (onJoined) onJoined(mapId);
+        });
+        this.peer.on('error', () => {
+          onStatus('Odaya bağlanılamadı, başka bir açık oda seçebilirsin.');
+        });
+      }
+
+      scanPublicRooms(onResult) {
+        if (typeof Peer === 'undefined') {
+          onResult([], 'Çevrimdışı mod: PeerJS yüklenemedi.');
+          return;
+        }
+        const targets = [];
+        ['halisaha', 'col'].forEach((m) => {
+          for (let s = 1; s <= 6; s++) {
+            targets.push({ mapId: m, slot: s, peerId: `halisaha-pb-pub-${m}-${s}` });
+          }
+        });
+
+        const found = [];
+        const scanner = new Peer();
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          try { scanner.destroy(); } catch (_) {}
+          onResult(found, null);
+        };
+
+        scanner.on('open', () => {
+          let pending = targets.length;
+          const timer = setTimeout(finish, 1800);
+          const doneOne = () => {
+            pending--;
+            if (pending <= 0) {
+              clearTimeout(timer);
+              finish();
+            }
+          };
+
+          targets.forEach((t) => {
+            try {
+              const conn = scanner.connect(t.peerId, { reliable: true, metadata: { probe: true } });
+              let settled = false;
+              const tOut = setTimeout(() => {
+                if (!settled) { settled = true; try { conn.close(); } catch (_) {} doneOne(); }
+              }, 1400);
+              conn.on('data', (msg) => {
+                if (msg && msg.type === 'room_meta' && !settled) {
+                  settled = true;
+                  clearTimeout(tOut);
+                  found.push(msg);
+                  try { conn.close(); } catch (_) {}
+                  doneOne();
+                }
+              });
+              conn.on('error', () => {
+                if (!settled) { settled = true; clearTimeout(tOut); doneOne(); }
+              });
+            } catch (_) {
+              doneOne();
+            }
+          });
+        });
+
+        scanner.on('error', () => {});
+        setTimeout(finish, 2600);
+      }
+
+      quickMatch(preferredMapId, getLocalInfo, onStatus, onMapSwitch) {
+        onStatus('⚡ Açık odalar taranıyor, uygun maç aranıyor...');
+        this.scanPublicRooms((rooms, err) => {
+          if (err) { onStatus(err); return; }
+          const joinable = rooms
+            .filter((r) => r.playerCount < (r.maxPlayers || 12))
+            .sort((a, b) => (a.mapId === preferredMapId ? -1 : 1) - (b.mapId === preferredMapId ? -1 : 1));
+
+          if (joinable.length > 0) {
+            const pick = joinable[0];
+            if (onMapSwitch && pick.mapId) onMapSwitch(pick.mapId);
+            this.joinPublicRoom(pick.peerId, pick.mapId, getLocalInfo, onStatus);
+          } else {
+            const usedSlots = new Set(rooms.filter((r) => r.mapId === preferredMapId).map((r) => r.slot));
+            let freeSlot = 1;
+            while (usedSlots.has(freeSlot) && freeSlot <= 6) freeSlot++;
+            if (freeSlot > 6) freeSlot = 1;
+            this.hostPublicRoom(preferredMapId, freeSlot, getLocalInfo, onStatus);
+          }
+        });
+      }
+
       setupConnection(conn, getLocalInfo, onStatus) {
         conn.on('open', () => {
           this.connections.set(conn.peer, conn);
@@ -3422,6 +3768,7 @@
         document.getElementById('mapNameBadge').textContent = `⚽ Harita: ${MAP_CONFIG.name} (${TEAM_SIZE}v${TEAM_SIZE})`;
 
         this.localId = `p_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
+        this.currentUser = null;
         this.careerKills = Number(localStorage.getItem('paintball_halisaha_kills') || 0);
         this.careerMoney = Number(localStorage.getItem('paintball_halisaha_money') || 0);
 
@@ -3587,6 +3934,7 @@
         this.bindHudLayoutEvents();
         this.applyHudLayout();
         this.initMobileAppIntegration();
+        this.initAccountSystem();
         this.bindEvents();
         this.updateHUD();
 
@@ -3611,6 +3959,7 @@
         if (this.player && this.player.weaponKey) {
           localStorage.setItem('paintball_halisaha_active_cat_v2', this.player.weaponKey);
         }
+        this.saveCurrentAccountProgress();
       }
 
       getActiveTurret() {
@@ -3679,6 +4028,187 @@
         document.getElementById('settingsModal').addEventListener('click', (e) => {
           if (e.target.id === 'settingsModal') this.toggleSettings(false);
         });
+      }
+
+      hashPassword(pw) {
+        let h = 2166136261;
+        for (let i = 0; i < pw.length; i++) {
+          h ^= pw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+      }
+
+      getAccountsMap() {
+        try {
+          const data = JSON.parse(localStorage.getItem('paintball_accounts_v1') || '{}');
+          return (data && typeof data === 'object') ? data : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      saveAccountsMap(map) {
+        localStorage.setItem('paintball_accounts_v1', JSON.stringify(map));
+      }
+
+      saveCurrentAccountProgress() {
+        if (!this.currentUser) return;
+        const accounts = this.getAccountsMap();
+        const key = this.currentUser.toLowerCase();
+        if (!accounts[key]) return;
+        accounts[key] = {
+          ...accounts[key],
+          kills: this.careerKills,
+          money: this.careerMoney,
+          ownedWeapons: [...this.ownedWeapons],
+          equippedWeapons: { ...this.equippedWeapons },
+          activeWeaponCat: (this.player && this.player.weaponKey) ? this.player.weaponKey : 'pistol',
+          ownedTurrets: [...this.ownedTurrets],
+          equippedTurret: this.equippedTurret,
+          hudLayout: this.hudLayout,
+        };
+        this.saveAccountsMap(accounts);
+      }
+
+      applyAccountSession(acc) {
+        this.currentUser = acc.username;
+        localStorage.setItem('paintball_active_user_v1', acc.username);
+
+        this.careerKills = Number(acc.kills || 0);
+        this.careerMoney = Number(acc.money || 0);
+        this.ownedWeapons = Array.isArray(acc.ownedWeapons) && acc.ownedWeapons.includes('pistol_1') ? [...acc.ownedWeapons] : ['pistol_1'];
+        this.equippedWeapons = acc.equippedWeapons ? { pistol: 'pistol_1', shotgun: null, smg: null, sniper: null, ...acc.equippedWeapons } : { pistol: 'pistol_1', shotgun: null, smg: null, sniper: null };
+        const cat = acc.activeWeaponCat && this.equippedWeapons[acc.activeWeaponCat] ? acc.activeWeaponCat : 'pistol';
+        this.player.weaponKey = cat;
+        this.ownedTurrets = Array.isArray(acc.ownedTurrets) && acc.ownedTurrets.includes('turret_standard') ? [...acc.ownedTurrets] : ['turret_standard'];
+        this.equippedTurret = acc.equippedTurret && TURRET_CATALOG[acc.equippedTurret] ? acc.equippedTurret : 'turret_standard';
+        if (acc.hudLayout) {
+          const def = this.getDefaultHudLayout();
+          for (const k of Object.keys(def)) {
+            if (acc.hudLayout[k]) def[k] = { ...def[k], ...acc.hudLayout[k] };
+          }
+          this.hudLayout = def;
+          this.applyHudLayout();
+        }
+
+        const nameInput = document.getElementById('playerNameInput');
+        if (nameInput) nameInput.value = acc.username;
+        this.playerName = acc.username;
+        const badge = document.getElementById('lobbyAccountBadge');
+        if (badge) badge.textContent = `👤 ${acc.username}`;
+
+        this.saveArsenalState();
+        this.updateEquippedWeaponUI();
+        this.updateWeaponModel();
+        this.updateHUD();
+        this.renderAllShopGrids();
+        document.getElementById('authOverlay').classList.add('hidden');
+      }
+
+      initAccountSystem() {
+        let authMode = 'login';
+        const tabLogin = document.getElementById('authTabLogin');
+        const tabReg = document.getElementById('authTabRegister');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const msgEl = document.getElementById('authMsg');
+        const userInput = document.getElementById('authUsernameInput');
+        const passInput = document.getElementById('authPasswordInput');
+
+        const setMode = (mode) => {
+          authMode = mode;
+          tabLogin.classList.toggle('active', mode === 'login');
+          tabReg.classList.toggle('active', mode === 'register');
+          submitBtn.textContent = mode === 'login' ? '🔑 GİRİŞ YAP' : '✨ HESAP OLUŞTUR VE GİR';
+          msgEl.textContent = '';
+          msgEl.classList.remove('ok');
+        };
+
+        tabLogin.addEventListener('click', () => setMode('login'));
+        tabReg.addEventListener('click', () => setMode('register'));
+
+        const handleAuth = () => {
+          const rawName = userInput.value.trim();
+          const pass = passInput.value;
+          if (rawName.length < 3) {
+            msgEl.textContent = 'Kullanıcı adı en az 3 karakter olmalı.';
+            return;
+          }
+          if (pass.length < 4) {
+            msgEl.textContent = 'Şifre en az 4 karakter olmalı.';
+            return;
+          }
+
+          const accounts = this.getAccountsMap();
+          const key = rawName.toLowerCase();
+          const pwHash = this.hashPassword(pass);
+
+          if (authMode === 'register') {
+            if (accounts[key]) {
+              msgEl.textContent = 'Bu kullanıcı adı zaten kayıtlı. Giriş yapabilirsin.';
+              return;
+            }
+            const newAcc = {
+              username: rawName,
+              passwordHash: pwHash,
+              kills: 0,
+              money: 0,
+              ownedWeapons: ['pistol_1'],
+              equippedWeapons: { pistol: 'pistol_1', shotgun: null, smg: null, sniper: null },
+              activeWeaponCat: 'pistol',
+              ownedTurrets: ['turret_standard'],
+              equippedTurret: 'turret_standard',
+              hudLayout: this.getDefaultHudLayout(),
+            };
+            accounts[key] = newAcc;
+            this.saveAccountsMap(accounts);
+            msgEl.classList.add('ok');
+            msgEl.textContent = '✅ Hesap oluşturuldu!';
+            passInput.value = '';
+            this.applyAccountSession(newAcc);
+          } else {
+            const acc = accounts[key];
+            if (!acc) {
+              msgEl.textContent = 'Böyle bir kullanıcı bulunamadı. Önce hesap oluştur.';
+              return;
+            }
+            if (acc.passwordHash !== pwHash) {
+              msgEl.textContent = 'Şifre hatalı!';
+              return;
+            }
+            msgEl.classList.add('ok');
+            msgEl.textContent = '✅ Giriş başarılı!';
+            passInput.value = '';
+            this.applyAccountSession(acc);
+          }
+        };
+
+        submitBtn.addEventListener('click', handleAuth);
+        passInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleAuth();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          this.saveCurrentAccountProgress();
+          this.currentUser = null;
+          localStorage.removeItem('paintball_active_user_v1');
+          msgEl.textContent = '';
+          userInput.value = '';
+          passInput.value = '';
+          document.getElementById('authOverlay').classList.remove('hidden');
+        });
+
+        // Otomatik aktif oturum kontrolü
+        const savedActive = localStorage.getItem('paintball_active_user_v1');
+        if (savedActive) {
+          const accounts = this.getAccountsMap();
+          const acc = accounts[savedActive.toLowerCase()];
+          if (acc) {
+            this.applyAccountSession(acc);
+            return;
+          }
+        }
+        document.getElementById('authOverlay').classList.remove('hidden');
       }
 
       initMobileAppIntegration() {
@@ -3751,6 +4281,7 @@
 
       saveHudLayout() {
         localStorage.setItem('paintball_hud_layout_v1', JSON.stringify(this.hudLayout));
+        this.saveCurrentAccountProgress();
       }
 
       applyHudLayout() {
@@ -3959,6 +4490,7 @@
           if (code === 'ceylin123') {
             this.careerMoney += 999999;
             localStorage.setItem('paintball_halisaha_money', String(this.careerMoney));
+        this.saveCurrentAccountProgress();
             input.value = '';
             this.sound.playBuy();
             this.renderAllShopGrids();
@@ -4172,7 +4704,7 @@
 
       getLocalSyncState(active = this.matchStarted && !this.player.isDead) {
         return {
-          name: document.getElementById('playerNameInput').value.trim() || 'Oyuncu_TR',
+          name: this.currentUser || document.getElementById('playerNameInput').value.trim() || 'Oyuncu_TR',
           team: active ? this.player.team : this.selectedTeam,
           x: this.player.pos.x,
           z: this.player.pos.z,
@@ -4221,6 +4753,93 @@
           });
         });
 
+        document.getElementById('quickMatchBtn').addEventListener('click', () => {
+          lockLandscapeOrientation();
+          this.mp.quickMatch(
+            this.selectedMapId,
+            () => this.getLocalSyncState(),
+            (msg) => { document.getElementById('mpStatus').textContent = msg; },
+            (mapId) => this.selectMap(mapId)
+          );
+        });
+
+        document.getElementById('hostPublicRoomBtn').addEventListener('click', () => {
+          lockLandscapeOrientation();
+          this.mp.hostPublicRoom(
+            this.selectedMapId,
+            1,
+            () => this.getLocalSyncState(),
+            (msg) => { document.getElementById('mpStatus').textContent = msg; }
+          );
+        });
+
+        const loadPublicRoomsModal = () => {
+          const modal = document.getElementById('publicRoomsModal');
+          const statusEl = document.getElementById('pubRoomsStatus');
+          const listEl = document.getElementById('pubRoomsList');
+          modal.classList.add('show');
+          statusEl.textContent = '🔍 Açık odalar taranıyor...';
+          listEl.innerHTML = '';
+
+          this.mp.scanPublicRooms((rooms, err) => {
+            if (err) {
+              statusEl.textContent = err;
+              return;
+            }
+            if (rooms.length === 0) {
+              statusEl.textContent = 'Şu an açık oda bulunamadı. Hemen ilk açık odayı kurabilirsin!';
+              listEl.innerHTML = `<button class="mp-btn quick" id="pubCreateFirstBtn" style="padding:10px; font-size:12px;">📢 İlk Açık Odayı Kur (${MAP_CONFIG.name})</button>`;
+              document.getElementById('pubCreateFirstBtn').addEventListener('click', () => {
+                modal.classList.remove('show');
+                lockLandscapeOrientation();
+                this.mp.hostPublicRoom(
+                  this.selectedMapId,
+                  1,
+                  () => this.getLocalSyncState(),
+                  (msg) => { document.getElementById('mpStatus').textContent = msg; }
+                );
+              });
+              return;
+            }
+
+            statusEl.textContent = `✅ ${rooms.length} açık oda bulundu:`;
+            listEl.innerHTML = rooms.map((r) => {
+              const mCfg = MAPS_CATALOG[r.mapId] || MAPS_CATALOG.halisaha;
+              return `
+                <div class="pub-room-item">
+                  <div class="pub-room-info">
+                    <div class="pub-room-title">${mCfg.icon} ${mCfg.name} • Oda #${r.slot}</div>
+                    <div class="pub-room-sub">Kurucu: ${r.hostName} • Oyuncu: ${r.playerCount}/${r.maxPlayers || 12}</div>
+                  </div>
+                  <button class="mp-btn quick" data-pub-peer="${r.peerId}" data-pub-map="${r.mapId}">Katıl</button>
+                </div>
+              `;
+            }).join('');
+
+            listEl.querySelectorAll('button[data-pub-peer]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const pId = btn.dataset.pubPeer;
+                const mId = btn.dataset.pubMap;
+                modal.classList.remove('show');
+                lockLandscapeOrientation();
+                this.selectMap(mId);
+                this.mp.joinPublicRoom(pId, mId, () => this.getLocalSyncState(), (msg) => {
+                  document.getElementById('mpStatus').textContent = msg;
+                });
+              });
+            });
+          });
+        };
+
+        document.getElementById('openRoomsBtn').addEventListener('click', loadPublicRoomsModal);
+        document.getElementById('refreshPublicRoomsBtn').addEventListener('click', loadPublicRoomsModal);
+        document.getElementById('closePublicRoomsBtn').addEventListener('click', () => {
+          document.getElementById('publicRoomsModal').classList.remove('show');
+        });
+        document.getElementById('publicRoomsModal').addEventListener('click', (e) => {
+          if (e.target.id === 'publicRoomsModal') e.currentTarget.classList.remove('show');
+        });
+
         document.getElementById('startMatchBtn').addEventListener('click', () => {
           lockLandscapeOrientation();
           this.startNewMatch();
@@ -4229,7 +4848,7 @@
 
       startNewMatch() {
         this.clearDynamicEntities();
-        this.playerName = document.getElementById('playerNameInput').value.trim() || 'Oyuncu_TR';
+        this.playerName = this.currentUser || document.getElementById('playerNameInput').value.trim() || 'Oyuncu_TR';
         this.player.team = this.selectedTeam;
         this.player.kills = 0;
         this.player.money = 0;
@@ -6973,15 +7592,15 @@
           };
           this.spawnTurretEntity(tData);
           this.mp.send('turret_spawn', { ...tData, isLocalOwner: false });
-        } else if (level === 7) {
-          this.player.streak -= 7;
+        } else if (level === 20) {
+          this.player.streak -= 20;
           this.triggerBuumShakeAndFlash();
           this.mp.send('buum_fx', {});
 
           for (const bot of this.bots) {
             if (bot.activeInMatch && bot.team === enemyTeam && !bot.dead && bot.hasLeftSafeZone) {
               this.spawnExplosionEffect(bot.pos, myTeam);
-              this.add3DSplat(new THREE.Vector3(bot.pos.x, 0.02, bot.pos.z), new THREE.Vector3(0, 1, 0), myTeam);
+              this.add3DSplat(new THREE.Vector3(bot.pos.x, getTerrainHeight(bot.pos.x, bot.pos.z) + 0.02, bot.pos.z), new THREE.Vector3(0, 1, 0), myTeam);
               this.eliminateBot(this.playerName, myTeam, bot, true, 'bomb');
             }
           }
@@ -7103,7 +7722,7 @@
         const streak5Btn = document.getElementById('streak5');
         streak5Btn.textContent = `🤖 Taret (5) [${myTurretCount}/${MAX_PLAYER_TURRETS}]`;
         streak5Btn.classList.toggle('ready', s >= 5 && myTurretCount < MAX_PLAYER_TURRETS);
-        document.getElementById('streak7').classList.toggle('ready', s >= 7);
+        document.getElementById('streak7').classList.toggle('ready', s >= 20);
       }
 
       renderEndMatchMVP() {
@@ -7443,7 +8062,7 @@
 
         document.getElementById('streak3').addEventListener('click', () => this.activateStreak(3));
         document.getElementById('streak5').addEventListener('click', () => this.activateStreak(5));
-        document.getElementById('streak7').addEventListener('click', () => this.activateStreak(7));
+        document.getElementById('streak7').addEventListener('click', () => this.activateStreak(20));
 
         document.getElementById('restartBtn').addEventListener('click', () => {
           this.returnToLobby();
