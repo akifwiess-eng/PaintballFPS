@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Seni Çok Seviyorum 💕</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: none; user-select: none; }
+        body, html { 
+            width: 100%; height: 100%; overflow: hidden; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+        }
+        canvas { display: block; width: 100vw; height: 100vh; }
+        
+        /* SÜRPRİZ MEKTUP EKRANI */
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px 20px;
+            border-radius: 24px;
+            text-align: center;
+            width: 85%;
+            max-width: 380px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 20;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .card h1 { color: #ff4757; font-size: 24px; margin-bottom: 12px; }
+        .card p { color: #57606f; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+        
+        .btn-group { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            gap: 15px; 
+            position: relative; 
+            min-height: 55px; 
+            margin-top: 10px;
+        }
+        .btn {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.2s ease-out;
+        }
+        .btn-yes { 
+            background: #ff4757; 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(255,71,87,0.4); 
+            z-index: 2;
+        }
+        .btn-no { 
+            background: #ced6e0; 
+            color: #2f3542; 
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="game"></canvas>
+
+    <!-- SÜRPRİZ MEKTUP PENCERESİ -->
+    <div id="modal">
+        <div class="card" id="card-content">
+            <h1>Tüm Kalpleri Topladın! 💖</h1>
+            <p>
+                Seni kırmak veya üzmek isteyeceğim en son şey bile değil... 🌸<br><br>
+                Gülüşün benim için her şeyden değerli. Kalbini kırdıysam çok özür dilerim. Aramızdaki bu kırgınlığı tatlıya bağlayalım mı? 🥺✨
+            </p>
+            <div class="btn-group">
+                <button class="btn btn-yes" onclick="celebrate()">Affettim ❤️</button>
+                <button class="btn btn-no" id="runaway-btn" onmouseover="runAway()" onclick="runAway()">Düşüneceğim 💭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const modal = document.getElementById('modal');
+        const runawayBtn = document.getElementById('runaway-btn');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // TATLI MESAJLAR LİSTESİ
+        const messages = [
+            "Sen benim en tatlı şansımsın 💕",
+            "Gülüşün dünyayı aydınlatıyor 🌸",
+            "Seninle her an çok özel ✨",
+            "İyi ki hayatımdasın 💖",
+            "Seni kırmak isteyeceğim son şey bile değil 🥺",
+            "Dünyanın en güzel kalpli insanı 🌷",
+            "Birlikte daha çok güzel anımız olacak ✨",
+            "Seni çok ama çok seviyorum 💘"
+        ];
+
+        let score = 0;
+        const targetScore = 20; // 20 Kalp Hedefi
+        let isWin = false;
+        let isCelebrating = false;
+        let activeMsg = "";
+        let msgTimer = 0;
+
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height - 80,
+            r: 35
+        };
+
+        let hearts = [];
+        let celebrationParticles = [];
+        let spawnTimer = 0;
+
+        /** @param {number} clientX */
+        function movePlayer(clientX) {
+            player.x = Math.max(player.r, Math.min(canvas.width - player.r, clientX));
+        }
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isWin) movePlayer(e.touches[0].clientX);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isWin) movePlayer(e.clientX);
+        });
+
+        function spawnHeart() {
+            const types = ['💖', '💗', '🌸', '💕', '🎁'];
+            hearts.push({
+                x: Math.random() * (canvas.width - 60) + 30,
+                y: -30,
+                speed: 2.5 + Math.random() * 2,
+                char: types[Math.floor(Math.random() * types.length)],
+                size: 28 + Math.random() * 10
+            });
+        }
+
+        // AKILLI KAÇAN BUTON KONTROLÜ
+        let noBtnIndex = 0;
+        function runAway() {
+            const safePositions = [
+                { x: 50, y: -60 },    
+                { x: 65, y: 35 },     
+                { x: 85, y: -10 },    
+                { x: 0, y: 65 },      
+                { x: -125, y: -85 },  
+                { x: 30, y: -110 }    
+            ];
+            
+            noBtnIndex = (noBtnIndex + 1) % safePositions.length;
+            const pos = safePositions[noBtnIndex];
+            runawayBtn.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+        }
+
+        // AFFETTİM BUTONUNA BASILINCA EKRANDA RENKLİ KALP PATLAMASI
+        function celebrate() {
+            isCelebrating = true;
+            const cardContent = document.getElementById('card-content');
+            cardContent.innerHTML = `
+                <h1>Seni Çok Seviyorum! 🥰✨</h1>
+                <p>İyi ki varsın, iyi ki benimlesin! 💖🌸</p>
+                <button class="btn btn-yes" onclick="location.reload()">Tekrar Oyna 🔄</button>
+            `;
+
+            // Ekrana 60 Adet Patlayan Kalp Parçacığı Ekle
+            const heartIcons = ['💖', '💕', '💗', '❤️', '🌸', '✨'];
+            for (let i = 0; i < 60; i++) {
+                celebrationParticles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 0.7) * 16,
+                    size: 20 + Math.random() * 16,
+                    char: heartIcons[Math.floor(Math.random() * heartIcons.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.2
+                });
+            }
+        }
+
+        let lastTime = 0;
+        /** @param {number} dt */
+        function update(dt) {
+            if (isCelebrating) {
+                // Kalp Konfeti Fizik Güncellemesi
+                for (let i = celebrationParticles.length - 1; i >= 0; i--) {
+                    let p = celebrationParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35; // Yerçekimi
+                    p.rot += p.vRot;
+                }
+                return;
+            }
+
+            if (isWin) return;
+
+            spawnTimer += dt;
+            if (spawnTimer >= 0.7) {
+                spawnTimer = 0;
+                spawnHeart();
+            }
+
+            if (msgTimer > 0) msgTimer -= dt;
+
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                let h = hearts[i];
+                h.y += h.speed;
+
+                // Karakter Çarpışması (Toplama)
+                let dist = Math.hypot(player.x - h.x, player.y - h.y);
+                if (dist < player.r + h.size / 2) {
+                    score++;
+                    activeMsg = messages[Math.floor(Math.random() * messages.length)];
+                    msgTimer = 1.8;
+                    hearts.splice(i, 1);
+
+                    if (score >= targetScore) {
+                        isWin = true;
+                        setTimeout(() => { modal.style.display = 'flex'; }, 400);
+                    }
+                    continue;
+                }
+
+                // EKRANDAN KAÇAN KALP (1 DÜŞER)
+                if (h.y > canvas.height + 40) {
+                    hearts.splice(i, 1);
+                    if (score > 0) {
+                        score--; // Kalp kaçınca skor 1 azalır
+                    }
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Kutlama Kalpleri
+            if (isCelebrating) {
+                celebrationParticles.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.font = `${p.size}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.char, 0, 0);
+                    ctx.restore();
+                });
+                return;
+            }
+
+            // Düşen Kalpler
+            hearts.forEach(h => {
+                ctx.font = `${h.size}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText(h.char, h.x, h.y);
+            });
+
+            // Karakter
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = '#ff758c';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.font = '28px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🎀', player.x, player.y + 9);
+
+            // Üst Skor Göstergesi
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Toplanan Sevgi: ${score} / ${targetScore} 💖`, 20, 40);
+
+            // Anlık Sevgi Mesajı
+            if (msgTimer > 0 && !isWin) {
+                ctx.fillStyle = '#ff4757';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(activeMsg, canvas.width / 2, canvas.height / 2 - 100);
+            }
+        }
+
+        /** @param {number} timestamp */
+        function loop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            let dt = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
