@@ -271,7 +271,7 @@
     }
     .map-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
     .map-choice {
@@ -912,6 +912,119 @@
       border-color: #fff;
       color: #fff;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+    }
+    .circle-btn.snow-reload-btn {
+      display: flex;
+      visibility: hidden;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(14, 116, 144, 0.95));
+      border-color: #bae6fd;
+      color: #ffffff;
+      font-size: 10px;
+    }
+    .circle-btn.snow-reload-btn.reloading {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #fde047;
+    }
+    .circle-btn.snow-wall-btn {
+      display: flex;
+      visibility: hidden;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.95));
+      border-color: #a7f3d0;
+      color: #ffffff;
+      font-size: 10px;
+    }
+    .circle-btn.snow-wall-btn.cooldown {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(148, 163, 184, 0.5);
+      color: #cbd5e1;
+    }
+    #giftRespawnBanner {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+    #grabGiftBtn {
+      position: fixed;
+      bottom: 135px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: none;
+      min-width: 210px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.94), rgba(185, 28, 28, 0.96));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #grabGiftBtn .grab-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(250, 204, 21, 0.45);
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+    #grabGiftBtn span {
+      position: relative;
+      z-index: 1;
+    }
+    #catapultBtn {
+      position: fixed;
+      left: 50%;
+      bottom: 158px;
+      transform: translateX(-50%);
+      z-index: 36;
+      display: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .circle-btn.ski-btn {
+      display: flex;
+      visibility: hidden;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(2, 132, 199, 0.95));
+      border-color: #7dd3fc;
+      color: #ffffff;
+      font-size: 11px;
+    }
+    .circle-btn.ski-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
     }
     .circle-btn.inspect-btn {
       border-color: rgba(56, 189, 248, 0.55);
@@ -1813,6 +1926,10 @@
                 🏜️ Çöl Vadisi
                 <small>Geniş • Kum &amp; Kaktüs</small>
               </div>
+              <div class="map-choice" id="pickMapYeniyil" data-map="yeniyil">
+                🎄 Yeni Yıl
+                <small>Kar Tepeleri • Kayak</small>
+              </div>
             </div>
           </div>
 
@@ -1971,6 +2088,9 @@
     </div>
     <div id="moneyToast">+350 TL</div>
     <div id="multiKillBanner"></div>
+  <div id="giftRespawnBanner">🎁 Yeni Hediye: 03:00</div>
+  <button id="grabGiftBtn"><div class="grab-fill" id="grabGiftFill"></div><span id="grabGiftText">🎁 HEDİYEYİ KAP (5s Basılı Tut)</span></button>
+  <button id="catapultBtn">🚀 MANCINIĞA BİN &amp; FIRLAT [E]</button>
   </div>
 
   <div class="right-hud" id="killFeed"></div>
@@ -2038,6 +2158,9 @@
         <div class="hud-target-pills" id="hudTargetPills">
           <button class="hud-target-pill active" data-hud="joystick">🕹️ Joystick</button>
           <button class="hud-target-pill" data-hud="fire">🔥 Ateş</button>
+          <button class="hud-target-pill" data-hud="snowreload">❄️ Doldur</button>
+          <button class="hud-target-pill" data-hud="ski">⛷️ Kayak</button>
+          <button class="hud-target-pill" data-hud="snowwall">🧱 Siper</button>
           <button class="hud-target-pill" data-hud="inspect">🔍 İncele</button>
           <button class="hud-target-pill" data-hud="slide">⚡ Kay</button>
           <button class="hud-target-pill" data-hud="crouch">🧎 Çömel</button>
@@ -2086,6 +2209,9 @@
 
   <div class="action-pad">
     <div class="secondary-actions">
+      <button class="circle-btn snow-reload-btn hud-editable" data-hud-key="snowreload" id="snowReloadBtn" title="Yerden Kartopu Doldur (R)">❄️ DOLDUR</button>
+      <button class="circle-btn ski-btn hud-editable" data-hud-key="ski" id="skiBtn" title="Kayak Tak/Çıkar (G)">⛷️ KAYAK</button>
+      <button class="circle-btn snow-wall-btn hud-editable" data-hud-key="snowwall" id="snowWallBtn" title="Önüne Kardan Siper Ör (Q)">🧱 SİPER</button>
       <button class="circle-btn inspect-btn hud-editable" data-hud-key="inspect" id="inspectBtn" title="Silahı İncele (F)">🔍 İNCELE</button>
       <button class="circle-btn slide-btn hud-editable" data-hud-key="slide" id="slideBtn">KAY</button>
       <button class="circle-btn crouch-btn hud-editable" data-hud-key="crouch" id="crouchBtn">ÇÖMEL</button>
@@ -2215,6 +2341,56 @@
       { x: 106, z: 108, w: 2.4, h: 5.2, d: 2.4, color: '#15803d', type: 'cactus' },
         ];
 
+    const YENIYIL_OBSTACLES = [
+      { x: -24, z: 18, w: 3.6, h: 6.4, d: 3.6, color: '#14532d', type: 'pinetree' },
+      { x: 24, z: -18, w: 3.8, h: 6.8, d: 3.8, color: '#166534', type: 'pinetree' },
+      { x: -64, z: 52, w: 4.0, h: 7.4, d: 4.0, color: '#14532d', type: 'pinetree' },
+      { x: 64, z: -52, w: 4.0, h: 7.4, d: 4.0, color: '#166534', type: 'pinetree' },
+      { x: -112, z: 30, w: 4.4, h: 8.2, d: 4.4, color: '#14532d', type: 'pinetree' },
+      { x: 112, z: -30, w: 4.4, h: 8.2, d: 4.4, color: '#166534', type: 'pinetree' },
+      { x: -116, z: -72, w: 3.8, h: 6.9, d: 3.8, color: '#14532d', type: 'pinetree' },
+      { x: 116, z: 72, w: 3.8, h: 6.9, d: 3.8, color: '#166534', type: 'pinetree' },
+      { x: -48, z: -104, w: 4.1, h: 7.5, d: 4.1, color: '#166534', type: 'pinetree' },
+      { x: 48, z: 104, w: 4.1, h: 7.5, d: 4.1, color: '#14532d', type: 'pinetree' },
+      { x: -102, z: -108, w: 4.3, h: 7.8, d: 4.3, color: '#14532d', type: 'pinetree' },
+      { x: 102, z: 108, w: 4.3, h: 7.8, d: 4.3, color: '#166534', type: 'pinetree' },
+      { x: -28, z: 0, w: 4.4, h: 8.2, d: 4.4, color: '#15803d', type: 'pinetree' },
+      { x: 28, z: 0, w: 4.4, h: 8.2, d: 4.4, color: '#15803d', type: 'pinetree' },
+      { x: -14, z: -28, w: 3.2, h: 2.4, d: 3.2, color: '#dc2626', ribbon: '#facc15', type: 'giftbox' },
+      { x: 14, z: 28, w: 3.2, h: 2.4, d: 3.2, color: '#2563eb', ribbon: '#f8fafc', type: 'giftbox' },
+      { x: -42, z: 12, w: 3.0, h: 2.2, d: 3.0, color: '#16a34a', ribbon: '#ef4444', type: 'giftbox' },
+      { x: 42, z: -12, w: 3.0, h: 2.2, d: 3.0, color: '#9333ea', ribbon: '#fde047', type: 'giftbox' },
+      { x: -76, z: -24, w: 3.4, h: 2.6, d: 3.4, color: '#dc2626', ribbon: '#fde047', type: 'giftbox' },
+      { x: 76, z: 24, w: 3.4, h: 2.6, d: 3.4, color: '#0284c7', ribbon: '#ffffff', type: 'giftbox' },
+      // Kardan Adam Engelleri
+      { x: -16, z: 46, w: 2.2, h: 3.4, d: 2.2, color: '#ffffff', scarf: '#ef4444', type: 'snowman' },
+      { x: 16, z: -46, w: 2.2, h: 3.4, d: 2.2, color: '#ffffff', scarf: '#2563eb', type: 'snowman' },
+      { x: -54, z: -16, w: 2.4, h: 3.6, d: 2.4, color: '#ffffff', scarf: '#16a34a', type: 'snowman' },
+      { x: 54, z: 16, w: 2.4, h: 3.6, d: 2.4, color: '#ffffff', scarf: '#f59e0b', type: 'snowman' },
+      { x: -86, z: 68, w: 2.3, h: 3.5, d: 2.3, color: '#ffffff', scarf: '#ec4899', type: 'snowman' },
+      { x: 86, z: -68, w: 2.3, h: 3.5, d: 2.3, color: '#ffffff', scarf: '#06b6d4', type: 'snowman' },
+      { x: -32, z: -84, w: 2.2, h: 3.4, d: 2.2, color: '#ffffff', scarf: '#ef4444', type: 'snowman' },
+      { x: 32, z: 84, w: 2.2, h: 3.4, d: 2.2, color: '#ffffff', scarf: '#3b82f6', type: 'snowman' },
+    ];
+
+    const SNOWBALL_PISTOL = {
+      id: 'snowball_pistol',
+      category: 'pistol',
+      name: '❄️ Kartopu Tabancası',
+      price: 0,
+      cooldown: 230,
+      speed: 68,
+      damage: 42,
+      spread: 0.012,
+      count: 1,
+      zoomFov: 54,
+      barrelLen: 0.52,
+      hasScope: false,
+      muzzleBrake: true,
+      effect: 'snowball',
+      skin: { name: 'Kar & Buz', primary: '#e0f2fe', secondary: '#38bdf8', pattern: 'arctic' }
+    };
+
     const MAPS_CATALOG = {
       halisaha: {
         id: 'halisaha',
@@ -2245,8 +2421,8 @@
         length: 340,
         blueGateZ: 138,
         redGateZ: -138,
-        gatePositionsX: [-96, 0, 96],
-        gateWidth: 8.5,
+        gatePositionsX: [-40, 0, 40],
+        gateWidth: 9.0,
         targetScore: 50,
         matchDuration: 300,
         skyColor: '#fde68a',
@@ -2256,13 +2432,57 @@
         wallColor: '#92400e',
         obstacles: COL_OBSTACLES,
       },
+      yeniyil: {
+        id: 'yeniyil',
+        name: 'Yeni Yıl Modu',
+        icon: '🎄',
+        theme: 'snow',
+        width: 300,
+        length: 340,
+        blueGateZ: 138,
+        redGateZ: -138,
+        gatePositionsX: [-96, 0, 96],
+        gateWidth: 8.5,
+        targetScore: 99999,
+        matchDuration: 720,
+        skyColor: '#bae6fd',
+        fogColor: '#e0f2fe',
+        fogDensity: 0.0029,
+        floorColor: '#f8fafc',
+        wallColor: '#475569',
+        obstacles: YENIYIL_OBSTACLES,
+      },
     };
 
     let MAP_CONFIG = MAPS_CATALOG.halisaha;
     let OBSTACLE_DEFS = MAP_CONFIG.obstacles;
 
-    function getTerrainHeight(x, z) {
-      if (!MAP_CONFIG || MAP_CONFIG.theme !== 'sand') return 0;
+    function getSnowCastleHeight(x, z, refY = 0) {
+      if (!MAP_CONFIG || MAP_CONFIG.id !== 'yeniyil') return 0;
+      const az = Math.abs(z);
+      if (az < MAP_CONFIG.blueGateZ) return 0;
+      const off = az - MAP_CONFIG.blueGateZ;
+      const ax = Math.abs(x);
+      // Sur ustu yurume yolu & kapi gozetleme platformu (y = 5.2, genis 5.5m)
+      if (off >= 0.5 && off <= 6.0 && ax <= 64) {
+        const inGateArch = (ax <= 5.6) || (ax >= 35.8 && ax <= 44.2);
+        if (!inGateArch || refY >= 2.6) return 5.2;
+      }
+      // On kose silindirik kulelerin gozetleme platformu (merkez +-66, off 3.5, yaricap 6.8)
+      const dxT = ax - 66;
+      const dzT = off - 3.5;
+      if (dxT * dxT + dzT * dzT <= 6.8 * 6.8) return 5.2;
+      // Iki adet genis avlu merdiveni (x = +-22, genislik 7m, off 6.0..19.0)
+      if (ax >= 18.5 && ax <= 25.5 && off > 6.0 && off <= 19.0) {
+        return 5.2 * (19.0 - off) / 13.0;
+      }
+      return 0;
+    }
+
+    function getTerrainHeight(x, z, refY = 0) {
+      if (!MAP_CONFIG || (MAP_CONFIG.theme !== 'sand' && MAP_CONFIG.theme !== 'snow')) return 0;
+      const castleH = getSnowCastleHeight(x, z, refY);
+      if (castleH > 0) return castleH;
       const maxPlayZ = Math.max(10, MAP_CONFIG.blueGateZ - 10);
       const absZ = Math.abs(z);
       if (absZ >= maxPlayZ) return 0;
@@ -3095,6 +3315,16 @@
     // ==========================================
     // 3. ÇOK OYUNCULU WEBRTC (PEERJS) YÖNETİCİSİ
     // ==========================================
+    const PEER_ICE_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+        ],
+      },
+    };
+
     class MultiplayerManager {
       constructor(localId, handlers) {
         this.localId = localId;
@@ -3117,7 +3347,7 @@
         this.isHost = true;
         onStatus('Oda oluşturuluyor...');
 
-        this.peer = new Peer(`halisaha-pb-${code}`);
+        this.peer = new Peer(`halisaha-pb-${code}`, PEER_ICE_CONFIG);
         this.peer.on('open', () => {
           document.getElementById('mpBadge').textContent = `Oda: ${code}`;
           onStatus(`✅ Oda Hazır! Kod: ${code} — Arkadaşların bu kodu girip katılabilir.`);
@@ -3146,7 +3376,7 @@
         this.isHost = false;
         onStatus(`${cleanCode} odasına bağlanılıyor...`);
 
-        this.peer = new Peer();
+        this.peer = new Peer(PEER_ICE_CONFIG);
         this.peer.on('open', () => {
           const conn = this.peer.connect(`halisaha-pb-${cleanCode}`, { reliable: false });
           this.setupConnection(conn, getLocalInfo, onStatus);
@@ -3172,16 +3402,23 @@
           return;
         }
         this.destroyPeer();
-        const peerId = `halisaha-pb-pub-${mapId}-${slot}`;
-        this.roomCode = `PUB-${mapId.toUpperCase()}-${slot}`;
+        const safeSlot = slot || 1;
+        const peerId = `halisaha-pb-pub-${mapId}-${safeSlot}`;
+        this.roomCode = `PUB-${mapId.toUpperCase()}-${safeSlot}`;
         this.isHost = true;
-        onStatus(`🌐 Açık oda kuruluyor (${MAP_CONFIG.name} #${slot})...`);
+        onStatus(`🌐 Açık oda kuruluyor (${MAP_CONFIG.name} #${safeSlot})...`);
 
-        this.peer = new Peer(peerId);
+        this.peer = new Peer(peerId, PEER_ICE_CONFIG);
         this.peer.on('open', () => {
-          document.getElementById('mpBadge').textContent = `Açık #${slot}`;
-          onStatus(`✅ Açık Oda Hazır (${MAP_CONFIG.name} #${slot})! Rastgele oyuncular ve arkadaşların "Açık Odalar"dan katılabilir.`);
-          if (onReady) onReady(slot);
+          document.getElementById('mpBadge').textContent = `Açık #${safeSlot}`;
+          onStatus(`✅ Açık Oda Hazır (${MAP_CONFIG.name} #${safeSlot})! Rastgele oyuncular ve arkadaşların "Açık Odalar"dan katılabilir.`);
+          if (onReady) onReady(safeSlot);
+        });
+
+        this.peer.on('disconnected', () => {
+          if (this.peer && !this.peer.destroyed) {
+            try { this.peer.reconnect(); } catch (_) {}
+          }
         });
 
         this.peer.on('connection', (conn) => {
@@ -3191,7 +3428,7 @@
               conn.send({
                 type: 'room_meta',
                 mapId,
-                slot,
+                slot: safeSlot,
                 peerId,
                 hostName: info.name || 'Oyuncu_TR',
                 playerCount: 1 + this.remotePlayers.size,
@@ -3205,10 +3442,15 @@
         });
 
         this.peer.on('error', (err) => {
-          if (err.type === 'unavailable-id' && slot < 6) {
-            this.hostPublicRoom(mapId, slot + 1, getLocalInfo, onStatus, onReady);
+          if (err.type === 'unavailable-id') {
+            if (safeSlot < 4) {
+              this.hostPublicRoom(mapId, safeSlot + 1, getLocalInfo, onStatus, onReady);
+            } else {
+              const randSlot = Math.floor(10 + Math.random() * 89);
+              this.hostPublicRoom(mapId, randSlot, getLocalInfo, onStatus, onReady);
+            }
           } else {
-            onStatus(`Bağlantı uyarısı (${err.type}). Botlarla oyuna devam edebilirsin.`);
+            onStatus(`⚠️ Sunucu bağlantısı gecikti (${err.type}). Tekrar dene veya özel oda kur.`);
           }
         });
       }
@@ -3223,14 +3465,26 @@
         this.isHost = false;
         onStatus('🌐 Açık odaya bağlanılıyor...');
 
-        this.peer = new Peer();
+        this.peer = new Peer(PEER_ICE_CONFIG);
+        let opened = false;
+        const failTimer = setTimeout(() => {
+          if (!opened) {
+            onStatus('Oda yanıt vermedi (kurucu çıkmış olabilir). Yenileyip başka oda seç veya yeni oda kur.');
+          }
+        }, 6000);
+
         this.peer.on('open', () => {
           const conn = this.peer.connect(peerId, { reliable: false });
+          conn.on('open', () => {
+            opened = true;
+            clearTimeout(failTimer);
+          });
           this.setupConnection(conn, getLocalInfo, onStatus);
           if (onJoined) onJoined(mapId);
         });
         this.peer.on('error', () => {
-          onStatus('Odaya bağlanılamadı, başka bir açık oda seçebilirsin.');
+          clearTimeout(failTimer);
+          onStatus('Odaya bağlanılamadı, kurucu çıkmış olabilir. Yeni bir açık oda kurabilirsin.');
         });
       }
 
@@ -3240,14 +3494,14 @@
           return;
         }
         const targets = [];
-        ['halisaha', 'col'].forEach((m) => {
-          for (let s = 1; s <= 6; s++) {
+        ['halisaha', 'col', 'yeniyil'].forEach((m) => {
+          for (let s = 1; s <= 4; s++) {
             targets.push({ mapId: m, slot: s, peerId: `halisaha-pb-pub-${m}-${s}` });
           }
         });
 
         const found = [];
-        const scanner = new Peer();
+        const scanner = new Peer(PEER_ICE_CONFIG);
         let finished = false;
         const finish = () => {
           if (finished) return;
@@ -3258,7 +3512,7 @@
 
         scanner.on('open', () => {
           let pending = targets.length;
-          const timer = setTimeout(finish, 1800);
+          const timer = setTimeout(finish, 2400);
           const doneOne = () => {
             pending--;
             if (pending <= 0) {
@@ -3269,11 +3523,11 @@
 
           targets.forEach((t) => {
             try {
-              const conn = scanner.connect(t.peerId, { reliable: true, metadata: { probe: true } });
+              const conn = scanner.connect(t.peerId, { reliable: false, metadata: { probe: true } });
               let settled = false;
               const tOut = setTimeout(() => {
                 if (!settled) { settled = true; try { conn.close(); } catch (_) {} doneOne(); }
-              }, 1400);
+              }, 1800);
               conn.on('data', (msg) => {
                 if (msg && msg.type === 'room_meta' && !settled) {
                   settled = true;
@@ -3292,8 +3546,7 @@
           });
         });
 
-        scanner.on('error', () => {});
-        setTimeout(finish, 2600);
+        scanner.on('error', () => finish());
       }
 
       quickMatch(preferredMapId, getLocalInfo, onStatus, onMapSwitch) {
@@ -3367,6 +3620,9 @@
             if (this.isHost) this.broadcast(msg, conn.peer);
           } else if (msg.type === 'turret_hit') {
             this.handlers.onTurretHit(msg.data);
+            if (this.isHost) this.broadcast(msg, conn.peer);
+          } else if (msg.type === 'snow_wall') {
+            if (this.handlers.onSnowWall) this.handlers.onSnowWall(msg.data);
             if (this.isHost) this.broadcast(msg, conn.peer);
           } else if (msg.type === 'leave') {
             this.removeRemotePlayer(senderId, onStatus);
@@ -3839,6 +4095,7 @@
           currentEyeHeight: STAND_HEIGHT,
           crouching: false,
           hasLeftSafeZone: false,
+          hasFiredThisLife: false,
           isDead: false,
           respawnCountdown: 0,
           team: 'blue',
@@ -3867,7 +4124,45 @@
           slideDirZ: 0,
           multiKillCount: 0,
           lastKillTime: 0,
+          hasSkis: false,
+          catapultFlight: null,
+          getUpTimer: 0,
+          snowWallCooldown: 0,
+          isSkiing: false,
+          skiVelX: 0,
+          skiVelZ: 0,
+          skiRoll: 0,
+          skiWarnTime: 0,
+          skiTrackDist: 0,
+          snowAmmo: 22,
+          snowMaxAmmo: 22,
+          snowReloading: false,
+          snowReloadStepTimer: 0,
+          snowReloadAnimPhase: 0,
+          snowEmptyWarnTime: 0,
+          carryingGift: null,
+          giftHoldPressed: false,
+          grabProgress: 0,
+          grabTargetGift: null,
+          giftWeaponWarnTime: 0,
         };
+        this.giftMatch = {
+          zones: [],
+          gifts: [],
+          totalSpawned: 0,
+          maxGifts: 3,
+          respawnTimer: 0,
+          centerNeedsSpawn: false,
+        };
+        this.skiStands = [];
+        this.catapults = [];
+        this.snowWalls = [];
+        this.skiTracks = [];
+        this.snowSystem = null;
+        this.skiViewGroup = null;
+        this.carriedGiftViewGroup = null;
+        this.skiLeftPole = null;
+        this.skiRightPole = null;
 
         this.scores = { blue: 0, red: 0 };
         this.timeLeft = MAP_CONFIG.matchDuration;
@@ -3920,6 +4215,7 @@
           },
           onTurretSpawn: (tData) => this.spawnTurretEntity(tData),
           onTurretHit: (tHit) => this.applyTurretDamage(tHit.turretId, tHit.damage, tHit.attackerName, false),
+          onSnowWall: (d) => this.spawnSnowWall(d.x, d.z, d.yaw, d.team, false),
           onPeerLeave: (senderId) => this.removeRemoteAvatar(senderId),
           onPeersChanged: () => this.rebalanceBotsForMultiplayer(),
         });
@@ -3927,6 +4223,8 @@
         this.setupLights();
         this.buildArena();
         this.buildFirstPersonWeapon();
+        this.buildFirstPersonSkis();
+        this.buildFirstPersonCarriedGift();
         this.updateEquippedWeaponUI();
         this.bindLobbyEvents();
         this.bindShopAndDeathEvents();
@@ -3947,6 +4245,9 @@
       }
 
       getActiveWeapon() {
+        if (typeof MAP_CONFIG !== 'undefined' && MAP_CONFIG && MAP_CONFIG.id === 'yeniyil') {
+          return SNOWBALL_PISTOL;
+        }
         const weaponId = this.equippedWeapons[this.player.weaponKey] || this.equippedWeapons.pistol || 'pistol_1';
         return WEAPON_CATALOG[weaponId] || WEAPON_CATALOG.pistol_1;
       }
@@ -4259,6 +4560,9 @@
         return {
           joystick: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
           fire: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
+          snowreload: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
+          ski: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
+          snowwall: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
           inspect: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
           slide: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
           crouch: { dx: 0, dy: 0, scale: 1.0, opacity: 1.0 },
@@ -4288,6 +4592,9 @@
         const map = {
           joystick: document.getElementById('joystickZone'),
           fire: document.getElementById('fireBtn'),
+          snowreload: document.getElementById('snowReloadBtn'),
+          ski: document.getElementById('skiBtn'),
+          snowwall: document.getElementById('snowWallBtn'),
           inspect: document.getElementById('inspectBtn'),
           slide: document.getElementById('slideBtn'),
           crouch: document.getElementById('crouchBtn'),
@@ -4308,7 +4615,8 @@
       syncHudSlidersUI() {
         const cfg = this.hudLayout[this.activeHudKey] || { scale: 1, opacity: 1 };
         const names = {
-          joystick: '🕹️ Joystick', fire: '🔥 Ateş', inspect: '🔍 İncele',
+          joystick: '🕹️ Joystick', fire: '🔥 Ateş', snowreload: '❄️ Doldur',
+          ski: '⛷️ Kayak', snowwall: '🧱 Siper', inspect: '🔍 İncele',
           slide: '⚡ Kay', crouch: '🧎 Çömel', ads: '🎯 Nişan', bottom: '📊 Alt Bar'
         };
         const lbl = document.getElementById('hudEditActiveLabel');
@@ -4341,6 +4649,9 @@
           this.toggleSettings(false);
           this.firing = false;
         }
+        this.updateSkiUI();
+        this.updateSnowReloadUI();
+        this.updateSnowWallUI();
         this.applyHudLayout();
       }
 
@@ -4695,10 +5006,20 @@
       }
 
       syncWeaponSlotsBar() {
+        const isYeniyil = MAP_CONFIG && MAP_CONFIG.id === 'yeniyil';
         document.querySelectorAll('.weapon-btn').forEach((b) => {
-          const isSelected = b.dataset.weapon === this.player.weaponKey;
-          b.classList.toggle('active', isSelected);
-          b.style.display = isSelected ? '' : 'none';
+          if (isYeniyil) {
+            const isPistol = b.dataset.weapon === 'pistol';
+            b.classList.toggle('active', isPistol);
+            b.style.display = isPistol ? '' : 'none';
+            if (isPistol) {
+              b.textContent = `❄️ Kartopu (${this.player.snowAmmo}/${this.player.snowMaxAmmo})`;
+            }
+          } else {
+            const isSelected = b.dataset.weapon === this.player.weaponKey;
+            b.classList.toggle('active', isSelected);
+            b.style.display = isSelected ? '' : 'none';
+          }
         });
       }
 
@@ -4857,6 +5178,21 @@
         this.player.screenShake = 0;
         this.player.isDead = false;
         this.player.respawnCountdown = 0;
+        this.player.hasSkis = (MAP_CONFIG && MAP_CONFIG.id === 'yeniyil');
+        this.player.catapultFlight = null;
+        this.player.getUpTimer = 0;
+        this.player.snowWallCooldown = 0;
+        this.player.isSkiing = false;
+        this.player.skiVelX = 0;
+        this.player.skiVelZ = 0;
+        this.player.skiRoll = 0;
+        this.player.snowAmmo = this.player.snowMaxAmmo;
+        this.player.snowReloading = false;
+        this.player.snowReloadStepTimer = 0;
+        this.player.snowReloadAnimPhase = 0;
+        this.updateSkiUI();
+        this.updateSnowReloadUI();
+        this.updateSnowWallUI();
         this.scores = { blue: 0, red: 0 };
         this.timeLeft = MAP_CONFIG.matchDuration;
         this.gameOver = false;
@@ -4871,7 +5207,11 @@
         this.updateWeaponModel();
         this.respawnPlayer();
         this.spawn6v6Bots();
+        this.initGiftMatchState();
         this.matchStarted = true;
+        this.updateSkiUI();
+        this.updateSnowReloadUI();
+        this.updateSnowWallUI();
         document.getElementById('lobbyOverlay').classList.add('hidden');
         document.getElementById('shopModal').classList.remove('show');
         document.getElementById('deathModal').classList.remove('show');
@@ -4902,6 +5242,31 @@
         this.explosions = [];
         for (const ed of this.elementalDeaths) this.scene.remove(ed.group);
         this.elementalDeaths = [];
+
+        for (const tr of this.skiTracks) {
+          this.scene.remove(tr.mesh);
+          tr.mesh.geometry.dispose();
+          tr.mesh.material.dispose();
+        }
+        this.skiTracks = [];
+
+        if (this.giftMatch && this.giftMatch.gifts) {
+          for (const g of this.giftMatch.gifts) {
+            if (g.mesh) this.scene.remove(g.mesh);
+          }
+          this.giftMatch.gifts = [];
+          this.giftMatch.totalSpawned = 0;
+          this.giftMatch.respawnTimer = 0;
+          this.giftMatch.centerNeedsSpawn = false;
+        }
+        this.player.carryingGift = null;
+        this.player.giftHoldPressed = false;
+        this.player.grabProgress = 0;
+        this.player.grabTargetGift = null;
+        const gb = document.getElementById('grabGiftBtn');
+        if (gb) gb.style.display = 'none';
+        const grb = document.getElementById('giftRespawnBanner');
+        if (grb) grb.style.display = 'none';
       }
 
       returnToLobby() {
@@ -4925,7 +5290,23 @@
         this.toggleSettings(false);
         this.clearDynamicEntities();
 
+        this.player.hasSkis = (MAP_CONFIG && MAP_CONFIG.id === 'yeniyil');
+        this.player.catapultFlight = null;
+        this.player.getUpTimer = 0;
+        this.player.snowWallCooldown = 0;
+        this.player.isSkiing = false;
+        this.player.skiVelX = 0;
+        this.player.skiVelZ = 0;
+        this.player.skiRoll = 0;
+        this.player.snowAmmo = this.player.snowMaxAmmo;
+        this.player.snowReloading = false;
+        this.player.snowReloadStepTimer = 0;
+        this.player.snowReloadAnimPhase = 0;
+        this.updateSkiUI();
+        this.updateSnowReloadUI();
+        this.updateSnowWallUI();
         this.player.hasLeftSafeZone = false;
+        this.player.hasFiredThisLife = false;
         this.updateWeaponBarLockState();
         this.updateEquippedWeaponUI();
 
@@ -4938,6 +5319,12 @@
 
       enterDeathScreen(killerName) {
         if (this.player.isDead || this.gameOver) return;
+        if (this.player.isSkiing) this.toggleSkiing(false);
+        if (this.player.carryingGift) {
+          this.dropGiftAt(this.player.carryingGift, this.player.pos.x, this.player.pos.z);
+          this.player.carryingGift = null;
+          this.showKillToast('💥 Öldüğün için hediye paketi yere düştü!');
+        }
         this.player.isDead = true;
         this.player.hp = 0;
         this.player.respawnCountdown = RESPAWN_WAIT_SECONDS;
@@ -4973,8 +5360,15 @@
         this.player.respawnCountdown = 0;
         document.getElementById('deathModal').classList.remove('show');
         this.respawnPlayer();
+        this.player.snowAmmo = this.player.snowMaxAmmo;
+        this.player.snowReloading = false;
+        this.player.snowReloadStepTimer = 0;
+        this.player.snowReloadAnimPhase = 0;
         this.syncWeaponSlotsBar();
         this.updateWeaponModel();
+        this.updateSkiUI();
+        this.updateSnowReloadUI();
+        this.updateSnowWallUI();
         this.updateHUD();
         this.mp.send('state', this.getLocalSyncState(true));
       }
@@ -5013,6 +5407,18 @@
         if (hudBadge) hudBadge.textContent = `${MAP_CONFIG.icon} Harita: ${MAP_CONFIG.name} (6v6)`;
 
         this.rebuildArena();
+        if (this.player) {
+          this.player.hasSkis = (MAP_CONFIG && MAP_CONFIG.id === 'yeniyil');
+          this.player.snowAmmo = this.player.snowMaxAmmo;
+          this.player.snowReloading = false;
+          this.player.snowReloadStepTimer = 0;
+          this.player.snowReloadAnimPhase = 0;
+          this.updateEquippedWeaponUI();
+          this.updateWeaponModel();
+          this.updateSkiUI();
+          this.updateSnowReloadUI();
+          this.updateSnowWallUI();
+        }
       }
 
       rebuildArena() {
@@ -5021,6 +5427,10 @@
         }
         this.worldMeshes = [];
         this.colliders = [];
+        this.skiStands = [];
+        this.catapults = [];
+        this.snowWalls = [];
+        this.snowSystem = null;
         this.gateCurtains = { blue: [], red: [] };
         this.scene.background = new THREE.Color(MAP_CONFIG.skyColor);
         this.scene.fog = new THREE.FogExp2(MAP_CONFIG.fogColor, MAP_CONFIG.fogDensity);
@@ -5038,18 +5448,24 @@
         const halfL = L / 2;
 
         const isDesert = MAP_CONFIG.theme === 'sand';
-        const floorTex = createRichTexture(MAP_CONFIG.floorColor, isDesert ? 'rgba(254,240,138,0.22)' : 'rgba(255,255,255,0.2)', isDesert ? 'sand' : 'turf');
-        floorTex.repeat.set(isDesert ? 34 : 24, isDesert ? 38 : 30);
+        const isSnow = MAP_CONFIG.theme === 'snow';
+        const isTerrain = isDesert || isSnow;
+        const floorTex = createRichTexture(
+          MAP_CONFIG.floorColor,
+          isSnow ? 'rgba(224,242,254,0.35)' : (isDesert ? 'rgba(254,240,138,0.22)' : 'rgba(255,255,255,0.2)'),
+          isTerrain ? 'sand' : 'turf'
+        );
+        floorTex.repeat.set(isTerrain ? 34 : 24, isTerrain ? 38 : 30);
 
         let floorGeo;
-        if (isDesert) {
+        if (isTerrain) {
           floorGeo = new THREE.PlaneGeometry(W, L, 56, 64);
           floorGeo.rotateX(-Math.PI / 2);
           const posAttr = floorGeo.attributes.position;
           const colors = new Float32Array(posAttr.count * 3);
-          const cHigh = new THREE.Color('#fde68a');
-          const cMid = new THREE.Color('#f59e0b');
-          const cLow = new THREE.Color('#92400e');
+          const cHigh = new THREE.Color(isSnow ? '#ffffff' : '#fde68a');
+          const cMid = new THREE.Color(isSnow ? '#e2e8f0' : '#f59e0b');
+          const cLow = new THREE.Color(isSnow ? '#bae6fd' : '#92400e');
           const tmpColor = new THREE.Color();
           for (let i = 0; i < posAttr.count; i++) {
             const vx = posAttr.getX(i);
@@ -5074,14 +5490,54 @@
 
         const floor = new THREE.Mesh(
           floorGeo,
-          new THREE.MeshStandardMaterial({ map: floorTex, roughness: isDesert ? 0.93 : 0.88, vertexColors: isDesert })
+          new THREE.MeshStandardMaterial({ map: floorTex, roughness: isSnow ? 0.72 : (isDesert ? 0.93 : 0.88), vertexColors: isTerrain })
         );
         floor.receiveShadow = true;
         floor.castShadow = false;
         this.floorMesh = floor;
         this.arenaGroup.add(floor);
 
-        if (!isDesert) {
+        if (isSnow) {
+          const snowCount = 1200;
+          const snowPos = new Float32Array(snowCount * 3);
+          for (let i = 0; i < snowCount; i++) {
+            snowPos[i * 3] = (Math.random() - 0.5) * 84;
+            snowPos[i * 3 + 1] = Math.random() * 26 + 0.2;
+            snowPos[i * 3 + 2] = (Math.random() - 0.5) * 84;
+          }
+          const snowGeo = new THREE.BufferGeometry();
+          snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+
+          const flakeCanvas = document.createElement('canvas');
+          flakeCanvas.width = 32;
+          flakeCanvas.height = 32;
+          const fctx = flakeCanvas.getContext('2d');
+          const grad = fctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+          grad.addColorStop(0, 'rgba(255,255,255,1)');
+          grad.addColorStop(0.55, 'rgba(240,249,255,0.85)');
+          grad.addColorStop(1, 'rgba(255,255,255,0)');
+          fctx.fillStyle = grad;
+          fctx.fillRect(0, 0, 32, 32);
+          const flakeTex = new THREE.CanvasTexture(flakeCanvas);
+
+          const snowMat = new THREE.PointsMaterial({
+            color: '#ffffff',
+            map: flakeTex,
+            size: 0.62,
+            transparent: true,
+            opacity: 0.92,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+          this.snowSystem = new THREE.Points(snowGeo, snowMat);
+          this.snowSystem.frustumCulled = false;
+          this.arenaGroup.add(this.snowSystem);
+
+          this.updateSkiUI();
+          this.buildGiftZones();
+        }
+
+        if (!isTerrain) {
           const centerLine = new THREE.Mesh(
             new THREE.PlaneGeometry(W, 0.65),
             new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 })
@@ -5100,9 +5556,12 @@
         }
 
         const safeDepth = halfL - MAP_CONFIG.blueGateZ;
+        const snowSafeMat = MAP_CONFIG.id === 'yeniyil'
+          ? new THREE.MeshStandardMaterial({ map: createRichTexture('#f8fafc', '#e2e8f0', 'snow'), roughness: 0.92 })
+          : null;
         const blueFloor = new THREE.Mesh(
           new THREE.PlaneGeometry(W, safeDepth),
-          new THREE.MeshStandardMaterial({ color: '#1e3a8a', roughness: 0.75 })
+          snowSafeMat || new THREE.MeshStandardMaterial({ color: '#1e3a8a', roughness: 0.75 })
         );
         blueFloor.rotation.x = -Math.PI / 2;
         blueFloor.position.set(0, 0.025, MAP_CONFIG.blueGateZ + safeDepth / 2);
@@ -5110,7 +5569,7 @@
 
         const redFloor = new THREE.Mesh(
           new THREE.PlaneGeometry(W, safeDepth),
-          new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.75 })
+          snowSafeMat || new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.75 })
         );
         redFloor.rotation.x = -Math.PI / 2;
         redFloor.position.set(0, 0.025, MAP_CONFIG.redGateZ - safeDepth / 2);
@@ -5153,8 +5612,13 @@
           this.arenaGroup.add(lightHead);
         });
 
-        this.buildSafeZoneBoundary(MAP_CONFIG.blueGateZ, 'blue');
-        this.buildSafeZoneBoundary(MAP_CONFIG.redGateZ, 'red');
+        if (MAP_CONFIG.id === 'yeniyil') {
+          this.buildSnowCastleSafeZone(MAP_CONFIG.blueGateZ, 'blue');
+          this.buildSnowCastleSafeZone(MAP_CONFIG.redGateZ, 'red');
+        } else {
+          this.buildSafeZoneBoundary(MAP_CONFIG.blueGateZ, 'blue');
+          this.buildSafeZoneBoundary(MAP_CONFIG.redGateZ, 'red');
+        }
 
         OBSTACLE_DEFS.forEach((obs) => {
           if (obs.type === 'dune') {
@@ -5217,6 +5681,150 @@
             return;
           }
 
+          if (obs.type === 'pinetree') {
+            const groundY = getTerrainHeight(obs.x, obs.z);
+            const treeGroup = new THREE.Group();
+            treeGroup.position.set(obs.x, groundY, obs.z);
+
+            const trunk = new THREE.Mesh(
+              new THREE.CylinderGeometry(obs.w * 0.14, obs.w * 0.2, obs.h * 0.26, 8),
+              new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.9 })
+            );
+            trunk.position.y = obs.h * 0.13;
+            trunk.castShadow = true;
+            treeGroup.add(trunk);
+
+            const pineMat = new THREE.MeshStandardMaterial({ color: obs.color, roughness: 0.82 });
+            const snowCapMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.65 });
+            const tiers = [
+              { r: obs.w * 0.56, h: obs.h * 0.38, y: obs.h * 0.42 },
+              { r: obs.w * 0.44, h: obs.h * 0.34, y: obs.h * 0.63 },
+              { r: obs.w * 0.31, h: obs.h * 0.30, y: obs.h * 0.82 },
+            ];
+            tiers.forEach((tr) => {
+              const cone = new THREE.Mesh(new THREE.ConeGeometry(tr.r, tr.h, 9), pineMat);
+              cone.position.y = tr.y;
+              cone.castShadow = true;
+              cone.receiveShadow = true;
+              treeGroup.add(cone);
+
+              const snowCone = new THREE.Mesh(new THREE.ConeGeometry(tr.r * 0.62, tr.h * 0.46, 9), snowCapMat);
+              snowCone.position.y = tr.y + tr.h * 0.28;
+              treeGroup.add(snowCone);
+            });
+
+            const star = new THREE.Mesh(
+              new THREE.OctahedronGeometry(0.36, 0),
+              new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#facc15', emissiveIntensity: 0.85, roughness: 0.3 })
+            );
+            star.position.y = obs.h * 0.99;
+            treeGroup.add(star);
+
+            const ornColors = ['#ef4444', '#38bdf8', '#facc15', '#ec4899'];
+            for (let k = 0; k < 6; k++) {
+              const ang = (k / 6) * Math.PI * 2;
+              const tierIdx = k % 2;
+              const rad = tiers[tierIdx].r * 0.72;
+              const orn = new THREE.Mesh(
+                new THREE.SphereGeometry(0.16, 6, 6),
+                new THREE.MeshStandardMaterial({ color: ornColors[k % ornColors.length], emissive: ornColors[k % ornColors.length], emissiveIntensity: 0.5 })
+              );
+              orn.position.set(Math.cos(ang) * rad, tiers[tierIdx].y - 0.2, Math.sin(ang) * rad);
+              treeGroup.add(orn);
+            }
+
+            this.arenaGroup.add(treeGroup);
+            this.worldMeshes.push(trunk);
+            this.colliders.push(obs);
+            return;
+          }
+
+          if (obs.type === 'snowman') {
+            const groundY = getTerrainHeight(obs.x, obs.z);
+            const smGroup = new THREE.Group();
+            smGroup.position.set(obs.x, groundY, obs.z);
+
+            const snowMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.72 });
+            const coalMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.9 });
+            const scarfMat = new THREE.MeshStandardMaterial({ color: obs.scarf || '#ef4444', roughness: 0.75 });
+            const hatMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.8 });
+
+            const base = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 12), snowMat);
+            base.position.y = 0.85;
+            base.castShadow = true;
+            base.receiveShadow = true;
+
+            const torso = new THREE.Mesh(new THREE.SphereGeometry(0.68, 14, 12), snowMat);
+            torso.position.y = 2.05;
+            torso.castShadow = true;
+            torso.receiveShadow = true;
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 12), snowMat);
+            head.position.y = 2.95;
+            head.castShadow = true;
+
+            const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.11, 8, 16), scarfMat);
+            scarf.rotation.x = Math.PI / 2;
+            scarf.position.y = 2.58;
+
+            const carrot = new THREE.Mesh(
+              new THREE.ConeGeometry(0.08, 0.42, 8),
+              new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.6 })
+            );
+            carrot.rotation.x = Math.PI / 2;
+            carrot.position.set(0, 2.94, 0.52);
+
+            const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), coalMat);
+            eyeL.position.set(-0.15, 3.06, 0.4);
+            const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), coalMat);
+            eyeR.position.set(0.15, 3.06, 0.4);
+
+            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.08, 14), hatMat);
+            brim.position.y = 3.34;
+            const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.46, 14), hatMat);
+            hatTop.position.y = 3.58;
+            const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 14), scarfMat);
+            hatBand.position.y = 3.41;
+
+            const stickMat = new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.9 });
+            const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 6), stickMat);
+            armL.rotation.z = 1.05;
+            armL.position.set(-0.85, 2.2, 0);
+            const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 6), stickMat);
+            armR.rotation.z = -1.05;
+            armR.position.set(0.85, 2.2, 0);
+
+            smGroup.add(base, torso, head, scarf, carrot, eyeL, eyeR, brim, hatTop, hatBand, armL, armR);
+            this.arenaGroup.add(smGroup);
+            this.worldMeshes.push(base, torso, head);
+            this.colliders.push(obs);
+            return;
+          }
+
+          if (obs.type === 'giftbox') {
+            const groundY = getTerrainHeight(obs.x, obs.z);
+            const giftGroup = new THREE.Group();
+            giftGroup.position.set(obs.x, groundY + obs.h / 2, obs.z);
+
+            const box = new THREE.Mesh(
+              new THREE.BoxGeometry(obs.w, obs.h, obs.d),
+              new THREE.MeshStandardMaterial({ color: obs.color, roughness: 0.55 })
+            );
+            box.castShadow = true;
+            box.receiveShadow = true;
+            giftGroup.add(box);
+
+            const ribMat = new THREE.MeshStandardMaterial({ color: obs.ribbon || '#fde047', roughness: 0.35, metalness: 0.3 });
+            const rib1 = new THREE.Mesh(new THREE.BoxGeometry(obs.w + 0.08, obs.h + 0.08, 0.36), ribMat);
+            const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.36, obs.h + 0.08, obs.d + 0.08), ribMat);
+            giftGroup.add(rib1, rib2);
+
+            this.arenaGroup.add(giftGroup);
+            this.worldMeshes.push(box);
+            this.colliders.push(obs);
+            return;
+          }
+
           if (obs.type === 'cactus') {
             const cactusMat = new THREE.MeshStandardMaterial({ color: obs.color, roughness: 0.72 });
             const trunk = new THREE.Mesh(
@@ -5275,6 +5883,364 @@
           this.worldMeshes.push(mesh);
           this.colliders.push(obs);
         });
+      }
+
+      buildSnowCastleSafeZone(gateZ, team) {
+        const dir = team === 'blue' ? 1 : -1;
+        const zAt = (off) => gateZ + dir * off;
+
+        const snowStoneTex = createRichTexture('#f1f5f9', '#cbd5e1', 'brick');
+        const snowStoneMat = new THREE.MeshStandardMaterial({ map: snowStoneTex, roughness: 0.86 });
+        const snowTrimMat = new THREE.MeshStandardMaterial({ color: '#e0f2fe', roughness: 0.45, metalness: 0.08 });
+        const iceDarkMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.65 });
+        const woodMat = new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.85 });
+        const moatMat = new THREE.MeshStandardMaterial({
+          color: '#7dd3fc',
+          roughness: 0.14,
+          metalness: 0.25,
+          transparent: true,
+          opacity: 0.88,
+        });
+        const teamFlagMat = new THREE.MeshStandardMaterial({
+          color: team === 'blue' ? '#0284c7' : '#dc2626',
+          emissive: team === 'blue' ? '#0284c7' : '#dc2626',
+          emissiveIntensity: 0.25,
+          roughness: 0.5,
+        });
+
+        const addCastleBlock = (x, y, z, w, h, d, mat, addCollider = true, minY = undefined, maxY = undefined) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          mesh.position.set(x, y, z);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          this.arenaGroup.add(mesh);
+          this.worldMeshes.push(mesh);
+          if (addCollider) {
+            const c = { x, z, w, h, d };
+            if (minY !== undefined) c.minY = minY;
+            if (maxY !== undefined) c.maxY = maxY;
+            this.colliders.push(c);
+          }
+          return mesh;
+        };
+
+        // 1. Buz Tutmus Kale Hendegi (yalnizca kale disinda) + Kale Avlusu Kar Zemini
+        const frontMoat = new THREE.Mesh(new THREE.PlaneGeometry(156, 11), moatMat);
+        frontMoat.rotation.x = -Math.PI / 2;
+        frontMoat.position.set(0, 0.03, zAt(-5.5));
+        frontMoat.receiveShadow = true;
+        this.arenaGroup.add(frontMoat);
+
+        [-74.5, 74.5].forEach((mx) => {
+          const sideMoat = new THREE.Mesh(new THREE.PlaneGeometry(11, 44), moatMat);
+          sideMoat.rotation.x = -Math.PI / 2;
+          sideMoat.position.set(mx, 0.03, zAt(12));
+          sideMoat.receiveShadow = true;
+          this.arenaGroup.add(sideMoat);
+        });
+
+        const courtyardSnow = new THREE.Mesh(
+          new THREE.PlaneGeometry(132, 31),
+          new THREE.MeshStandardMaterial({ map: createRichTexture('#ffffff', '#e2e8f0', 'snow'), roughness: 0.94 })
+        );
+        courtyardSnow.rotation.x = -Math.PI / 2;
+        courtyardSnow.position.set(0, 0.035, zAt(15.5));
+        courtyardSnow.receiveShadow = true;
+        this.arenaGroup.add(courtyardSnow);
+
+        // Merkez kopru
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.3, 12), woodMat);
+        bridge.position.set(0, 0.12, zAt(-5.0));
+        bridge.receiveShadow = true;
+        this.arenaGroup.add(bridge);
+
+        // 2. Merkez Ikiz Kuleli Buyuk Kale Kapisi (Bodiam Gatehouse - daha genis & heybetli)
+        [-10.4, 10.4].forEach((gx) => {
+          addCastleBlock(gx, 2.6, zAt(3.25), 9.2, 5.2, 6.5, snowStoneMat, true, 0, 4.8);
+          addCastleBlock(gx, 5.15, zAt(3.25), 9.5, 0.22, 6.8, snowTrimMat, false);
+          // Ust kule (on kenarda, arka yurume yolu y=5.2 tamamen acik)
+          addCastleBlock(gx, 7.8, zAt(0.4), 9.0, 5.2, 2.4, snowStoneMat, true, 4.4, 11.0);
+          addCastleBlock(gx, 8.9, zAt(0.4), 9.6, 0.45, 2.8, snowTrimMat, false);
+          [-3.2, 0, 3.2].forEach((mx) => {
+            addCastleBlock(gx + mx, 10.85, zAt(-0.45), 1.4, 0.95, 0.7, snowStoneMat, false);
+          });
+          addCastleBlock(gx, 7.2, zAt(-0.85), 0.5, 2.0, 0.15, iceDarkMat, false);
+          addCastleBlock(gx, 2.8, zAt(-0.1), 0.45, 1.5, 0.15, iceDarkMat, false);
+        });
+
+        // Merkez kapi kemeri ustu + gozetleme platformu (y = 5.2)
+        addCastleBlock(0, 4.9, zAt(3.25), 11.6, 0.6, 6.2, snowStoneMat, false);
+        addCastleBlock(0, 5.65, zAt(0.4), 11.6, 0.9, 0.7, snowStoneMat, true, 4.4, 6.8);
+        [-3.6, 0, 3.6].forEach((mx) => {
+          addCastleBlock(mx, 6.35, zAt(0.4), 1.3, 0.65, 0.75, snowStoneMat, false);
+        });
+        addCastleBlock(0, 8.4, zAt(0.5), 11.8, 1.6, 2.2, snowStoneMat, false);
+        [-3.8, 0, 3.8].forEach((mx) => {
+          addCastleBlock(mx, 9.6, zAt(-0.2), 1.35, 0.9, 0.7, snowStoneMat, false);
+        });
+
+        const curtainMat = new THREE.MeshBasicMaterial({
+          color: team === 'blue' ? '#22d3ee' : '#fb7185',
+          transparent: true,
+          opacity: 0.2,
+          side: THREE.DoubleSide,
+        });
+        const centerCurtain = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 4.6), curtainMat);
+        centerCurtain.position.set(0, 2.3, gateZ);
+        this.arenaGroup.add(centerCurtain);
+        this.gateCurtains[team].push(centerCurtain);
+
+        // 3. Genis On Perde Surlar (x = 15..64) + Yan Sur Kapilari (x = +-40) & Sur Ustu Yolu (y = 5.2)
+        [-1, 1].forEach((sign) => {
+          const gateX = sign * 40;
+          // Ic sur parcasi (x = 15..35.8 -> genislik 20.8, merkez 25.4)
+          addCastleBlock(sign * 25.4, 2.6, zAt(3.25), 20.8, 5.2, 5.5, snowStoneMat, true, 0, 4.8);
+          // Dis sur parcasi (x = 44.2..64 -> genislik 19.8, merkez 54.1)
+          addCastleBlock(sign * 54.1, 2.6, zAt(3.25), 19.8, 5.2, 5.5, snowStoneMat, true, 0, 4.8);
+          addCastleBlock(sign * 25.4, 3.1, zAt(0.45), 0.42, 1.5, 0.15, iceDarkMat, false);
+          addCastleBlock(sign * 54.1, 3.1, zAt(0.45), 0.42, 1.5, 0.15, iceDarkMat, false);
+
+          // Yan sur kapisi kemer ustu (y = 4.2..5.2, ustunden gecilebilir)
+          addCastleBlock(gateX, 4.7, zAt(3.25), 8.4, 1.0, 5.5, snowStoneMat, false);
+          addCastleBlock(gateX - 4.1, 2.1, zAt(0.45), 0.8, 4.2, 1.0, snowTrimMat, false);
+          addCastleBlock(gateX + 4.1, 2.1, zAt(0.45), 0.8, 4.2, 1.0, snowTrimMat, false);
+
+          const sideCurtain = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 4.1), curtainMat);
+          sideCurtain.position.set(gateX, 2.05, gateZ);
+          this.arenaGroup.add(sideCurtain);
+          this.gateCurtains[team].push(sideCurtain);
+
+          const sideBridge = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.28, 12), woodMat);
+          sideBridge.position.set(gateX, 0.12, zAt(-5.0));
+          sideBridge.receiveShadow = true;
+          this.arenaGroup.add(sideBridge);
+
+          // Sur ustu yurume yolu zemini (x = 15..64 -> genislik 49, merkez 39.5)
+          const wx = sign * 39.5;
+          addCastleBlock(wx, 5.15, zAt(3.25), 49, 0.22, 5.7, snowTrimMat, false);
+          // Dis mazgalli siper (dusmeyi tamamen engeller)
+          addCastleBlock(wx, 5.65, zAt(0.6), 49, 0.9, 0.65, snowStoneMat, true, 4.4, 6.8);
+          for (let mx = wx - 22; mx <= wx + 22; mx += 3.6) {
+            addCastleBlock(mx, 6.35, zAt(0.6), 1.35, 0.7, 0.7, snowStoneMat, false);
+          }
+          addCastleBlock(gateX, 4.35, zAt(0.42), 8.8, 0.35, 0.5, teamFlagMat, false);
+
+          // Avlu tarafi korkuluk (merdiven boslugu x = +-22 [18.5..25.5] acik birakilir)
+          addCastleBlock(sign * 44.75, 5.65, zAt(5.85), 38.5, 0.9, 0.6, snowStoneMat, true, 4.4, 6.8);
+          addCastleBlock(sign * 16.75, 5.65, zAt(5.85), 3.5, 0.9, 0.6, snowStoneMat, true, 4.4, 6.8);
+        });
+
+        // Merkez kapi koprusu arka korkuluk
+        addCastleBlock(0, 5.65, zAt(5.85), 11.6, 0.9, 0.6, snowStoneMat, true, 4.4, 6.8);
+
+        // 4. 4 Adet Buyuk Silindirik Kose Kulesi (Bodiam Drum Towers)
+        const buildDrumTower = (tx, tOff, towerH, isFront) => {
+          const tz = zAt(tOff);
+          const plinth = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.2, 1.3, 18), snowTrimMat);
+          plinth.position.set(tx, 0.65, tz);
+          this.arenaGroup.add(plinth);
+
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(7.0, 7.2, towerH, 18), snowStoneMat);
+          body.position.set(tx, towerH / 2, tz);
+          body.castShadow = true;
+          body.receiveShadow = true;
+          this.arenaGroup.add(body);
+          this.worldMeshes.push(body);
+
+          if (isFront) {
+            this.colliders.push({ x: tx, z: tz, w: 13.6, h: 5.0, d: 13.6, minY: 0, maxY: 4.8 });
+            const deck = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 0.25, 18), snowTrimMat);
+            deck.position.set(tx, 5.15, tz);
+            this.arenaGroup.add(deck);
+            this.worldMeshes.push(deck);
+            // Kule ustu dis korkuluklar (sur tarafi acik, dusme yok)
+            addCastleBlock(tx + (tx < 0 ? -6.5 : 6.5), 5.7, tz, 0.8, 1.0, 12.6, snowStoneMat, true, 4.4, 6.8);
+            addCastleBlock(tx, 5.7, zAt(tOff - 6.5), 12.6, 1.0, 0.8, snowStoneMat, true, 4.4, 6.8);
+            addCastleBlock(tx, 5.7, zAt(tOff + 6.5), 12.6, 1.0, 0.8, snowStoneMat, true, 4.4, 6.8);
+          } else {
+            this.colliders.push({ x: tx, z: tz, w: 14.0, h: towerH, d: 14.0, minY: 0, maxY: towerH });
+          }
+
+          const topY = isFront ? 6.05 : towerH;
+          const corbel = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.0, 0.5, 18), snowTrimMat);
+          corbel.position.set(tx, topY - 0.25, tz);
+          this.arenaGroup.add(corbel);
+
+          for (let i = 0; i < 14; i++) {
+            const ang = (i / 14) * Math.PI * 2;
+            const mx = tx + Math.cos(ang) * 6.7;
+            const mz = tz + Math.sin(ang) * 6.7;
+            if (isFront && ((tx < 0 && Math.cos(ang) > 0.55) || (tx > 0 && Math.cos(ang) < -0.55))) continue;
+            const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.95, 0.8), snowStoneMat);
+            merlon.position.set(mx, topY + 0.45, mz);
+            merlon.rotation.y = -ang + Math.PI / 2;
+            merlon.castShadow = true;
+            this.arenaGroup.add(merlon);
+          }
+
+          for (let a = 0; a < 4; a++) {
+            const ang = a * (Math.PI / 2);
+            const sx = tx + Math.cos(ang) * 7.05;
+            const sz = tz + Math.sin(ang) * 7.05;
+            const slit = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.8, 0.22), iceDarkMat);
+            slit.position.set(sx, 3.4, sz);
+            slit.rotation.y = -ang + Math.PI / 2;
+            this.arenaGroup.add(slit);
+          }
+        };
+
+        buildDrumTower(-66, 3.5, 5.2, true);
+        buildDrumTower(66, 3.5, 5.2, true);
+        buildDrumTower(-66, 29.5, 9.6, false);
+        buildDrumTower(66, 29.5, 9.6, false);
+
+        // 5. Yan ve Arka Kale Surlari (kapali ve genis avlu)
+        [-66, 66].forEach((sx) => {
+          addCastleBlock(sx, 2.6, zAt(16.5), 3.4, 5.2, 20, snowStoneMat, true, 0, 5.6);
+          for (let mz = 9; mz <= 24; mz += 3.6) {
+            addCastleBlock(sx, 5.7, zAt(mz), 1.3, 0.9, 1.5, snowStoneMat, false);
+          }
+        });
+        addCastleBlock(0, 2.6, zAt(29.5), 124, 5.2, 3.4, snowStoneMat, true, 0, 5.6);
+        for (let mx = -56; mx <= 56; mx += 4.0) {
+          addCastleBlock(mx, 5.7, zAt(29.5), 1.5, 0.9, 1.3, snowStoneMat, false);
+        }
+
+        // 6. Iki Adet Genis Avlu Merdiveni (x = +-22, 7m genislik, off 6.0..19.0)
+        [-22, 22].forEach((stX) => {
+          const steps = 14;
+          const stairLen = 13.0;
+          const stepD = stairLen / steps;
+          const stepH = 5.2 / steps;
+          for (let i = 0; i < steps; i++) {
+            const topY = (i + 1) * stepH;
+            const sOff = 19.0 - (i + 0.5) * stepD;
+            const mat = i % 2 === 0 ? snowStoneMat : woodMat;
+            const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(7.0, topY, stepD + 0.08), mat);
+            stepMesh.position.set(stX, topY / 2, zAt(sOff));
+            stepMesh.castShadow = true;
+            stepMesh.receiveShadow = true;
+            this.arenaGroup.add(stepMesh);
+            this.worldMeshes.push(stepMesh);
+          }
+          addCastleBlock(stX - 3.7, 2.8, zAt(12.5), 0.45, 5.6, stairLen, snowTrimMat, true, 1.0, 6.5);
+          addCastleBlock(stX + 3.7, 2.8, zAt(12.5), 0.45, 5.6, stairLen, snowTrimMat, true, 1.0, 6.5);
+        });
+
+        // Kale kapisinin ustune takim bayragi
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.0, 8), woodMat);
+        pole.position.set(0, 11.2, zAt(0.5));
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.7, 0.14), teamFlagMat);
+        flag.position.set(1.7, 12.3, zAt(0.5));
+        this.arenaGroup.add(pole, flag);
+
+        // 7. Kale Ici Buyuk Suslu Noel Agaci (x = 0, zAt(23)) & Yilbasi Isiklandirmasi
+        const treeX = 0;
+        const treeZ = zAt(23);
+        const treeGroup = new THREE.Group();
+        treeGroup.position.set(treeX, 0, treeZ);
+        const treeTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 2.2, 10), woodMat);
+        treeTrunk.position.y = 1.1;
+        treeGroup.add(treeTrunk);
+        const pineMat = new THREE.MeshStandardMaterial({ color: '#14532d', roughness: 0.85 });
+        const snowCapMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.9 });
+        const bulbColors = ['#ef4444', '#facc15', '#38bdf8', '#22c55e'];
+        [
+          { y: 3.1, r: 3.4, h: 3.0 },
+          { y: 5.0, r: 2.7, h: 2.6 },
+          { y: 6.7, r: 2.0, h: 2.3 },
+          { y: 8.2, r: 1.3, h: 1.9 },
+        ].forEach((tier, tIdx) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 12), pineMat);
+          cone.position.y = tier.y;
+          cone.castShadow = true;
+          treeGroup.add(cone);
+          const snowRim = new THREE.Mesh(new THREE.ConeGeometry(tier.r * 0.72, tier.h * 0.45, 12), snowCapMat);
+          snowRim.position.y = tier.y + tier.h * 0.25;
+          treeGroup.add(snowRim);
+          for (let b = 0; b < 8; b++) {
+            const ang = (b / 8) * Math.PI * 2 + tIdx * 0.4;
+            const c = bulbColors[(b + tIdx) % bulbColors.length];
+            const bulb = new THREE.Mesh(
+              new THREE.SphereGeometry(0.18, 6, 6),
+              new THREE.MeshBasicMaterial({ color: c })
+            );
+            bulb.position.set(Math.cos(ang) * (tier.r * 0.85), tier.y - tier.h * 0.32, Math.sin(ang) * (tier.r * 0.85));
+            treeGroup.add(bulb);
+          }
+        });
+        const star = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.55, 0),
+          new THREE.MeshBasicMaterial({ color: '#fde047' })
+        );
+        star.position.y = 9.6;
+        treeGroup.add(star);
+        this.arenaGroup.add(treeGroup);
+        this.colliders.push({ x: treeX, z: treeZ, w: 2.6, h: 4.5, d: 2.6 });
+
+        // Sur kenarlarinda renkli yilbasi isiklari & avlu feneri
+        for (let lx = -58; lx <= 58; lx += 8) {
+          const c = bulbColors[Math.abs(Math.round(lx / 8)) % bulbColors.length];
+          const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.26, 6, 6), new THREE.MeshBasicMaterial({ color: c }));
+          lantern.position.set(lx, 6.1, zAt(1.0));
+          this.arenaGroup.add(lantern);
+        }
+        const courtLight = new THREE.PointLight('#fde68a', 0.9, 60);
+        courtLight.position.set(0, 8.5, zAt(18));
+        this.arenaGroup.add(courtLight);
+
+        // 8. Kale Avlusu Mancinigi (x = 0, zAt(12) -> orta noktaya yakin firlatir)
+        this.buildCastleCatapult(0, zAt(12), team);
+      }
+
+      buildCastleCatapult(x, z, team) {
+        const dir = team === 'blue' ? -1 : 1; // Merkeze dogru bakar
+        const group = new THREE.Group();
+        group.position.set(x, 0, z);
+        if (dir === 1) group.rotation.y = Math.PI;
+
+        const woodMat = new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.85 });
+        const ironMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.7, roughness: 0.35 });
+        const snowPadMat = new THREE.MeshStandardMaterial({ color: '#e0f2fe', roughness: 0.6 });
+
+        // Taban kizaklari
+        [-1.3, 1.3].forEach((sx) => {
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 4.4), woodMat);
+          beam.position.set(sx, 0.19, 0);
+          group.add(beam);
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.1, 0.36), woodMat);
+          post.position.set(sx, 1.15, -0.5);
+          group.add(post);
+        });
+        const crossBar = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.34, 0.34), woodMat);
+        crossBar.position.set(0, 2.0, -0.5);
+        const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.9, 10), ironMat);
+        axle.rotation.z = Math.PI / 2;
+        axle.position.set(0, 0.95, -0.5);
+        group.add(crossBar, axle);
+
+        // Hareketli firlatma kolu
+        const armPivot = new THREE.Group();
+        armPivot.position.set(0, 0.95, -0.5);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 3.6), woodMat);
+        arm.position.set(0, 0.35, 1.4);
+        arm.rotation.x = -0.25;
+        const bucket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 1.5), snowPadMat);
+        bucket.position.set(0, 0.85, 2.85);
+        armPivot.add(arm, bucket);
+        group.add(armPivot);
+
+        // Parlayan binis halkasi
+        const padRing = new THREE.Mesh(
+          new THREE.RingGeometry(2.3, 2.7, 28),
+          new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        padRing.rotation.x = -Math.PI / 2;
+        padRing.position.set(0, 0.06, 0.5);
+        group.add(padRing);
+
+        this.arenaGroup.add(group);
+        this.catapults.push({ x, z, team, group, armPivot, armAnim: 0 });
       }
 
       buildSafeZoneBoundary(gateZ, team) {
@@ -5740,6 +6706,783 @@
         this.scene.add(this.camera);
       }
 
+      buildSkiStand(x, z, team) {
+        const group = new THREE.Group();
+        group.position.set(x, 0, z);
+
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.4, 2.6, 0.14, 24),
+          new THREE.MeshStandardMaterial({ color: team === 'blue' ? '#0284c7' : '#dc2626', emissive: team === 'blue' ? '#0ea5e9' : '#ef4444', emissiveIntensity: 0.45, roughness: 0.4 })
+        );
+        pad.position.y = 0.07;
+        group.add(pad);
+
+        const woodMat = new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.8 });
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.9, 0.18), woodMat);
+        postL.position.set(-1.1, 0.95, 0);
+        const postR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.9, 0.18), woodMat);
+        postR.position.set(1.1, 0.95, 0);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.16, 0.22), woodMat);
+        bar.position.set(0, 1.65, 0);
+        group.add(postL, postR, bar);
+
+        const skiColors = ['#38bdf8', '#facc15', '#ef4444', '#22c55e'];
+        for (let i = 0; i < 4; i++) {
+          const ski = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 2.0, 0.06),
+            new THREE.MeshStandardMaterial({ color: skiColors[i], roughness: 0.3, metalness: 0.25 })
+          );
+          ski.position.set(-0.66 + i * 0.44, 1.05, 0.14);
+          ski.rotation.x = -0.14;
+          group.add(ski);
+        }
+
+        const signCanvas = document.createElement('canvas');
+        signCanvas.width = 512;
+        signCanvas.height = 128;
+        const sctx = signCanvas.getContext('2d');
+        sctx.fillStyle = '#0f172a';
+        sctx.fillRect(0, 0, 512, 128);
+        sctx.strokeStyle = '#38bdf8';
+        sctx.lineWidth = 8;
+        sctx.strokeRect(4, 4, 504, 120);
+        sctx.fillStyle = '#ffffff';
+        sctx.font = 'bold 40px sans-serif';
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.fillText('⛷️ ÜCRETSİZ KAYAK', 256, 64);
+
+        const signTex = new THREE.CanvasTexture(signCanvas);
+        const sign = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.8, 0.7),
+          new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })
+        );
+        sign.position.set(0, 2.35, 0);
+        group.add(sign);
+
+        this.arenaGroup.add(group);
+        this.skiStands.push({ x, z, team, group });
+      }
+
+      buildFirstPersonSkis() {
+        this.skiViewGroup = new THREE.Group();
+        this.skiViewGroup.visible = false;
+
+        const skiMat = new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.28, metalness: 0.35 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.35 });
+        const poleMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.7, roughness: 0.3 });
+        const gripMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.8 });
+
+        [-0.24, 0.24].forEach((sx) => {
+          const ski = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 1.35), skiMat);
+          ski.position.set(sx, -0.78, -0.95);
+          const tip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.22), trimMat);
+          tip.position.set(sx, -0.73, -1.68);
+          tip.rotation.x = 0.45;
+          this.skiViewGroup.add(ski, tip);
+        });
+
+        const makePole = (px) => {
+          const poleGroup = new THREE.Group();
+          poleGroup.position.set(px, -0.34, -0.55);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.01, 0.75, 8), poleMat);
+          shaft.rotation.x = 0.95;
+          shaft.position.set(0, -0.1, -0.2);
+          const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.02, 0.14, 8), gripMat);
+          grip.rotation.x = 0.95;
+          grip.position.set(0, 0.06, 0.06);
+          poleGroup.add(shaft, grip);
+          return poleGroup;
+        };
+
+        this.skiLeftPole = makePole(-0.48);
+        this.skiRightPole = makePole(0.48);
+        this.skiViewGroup.add(this.skiLeftPole, this.skiRightPole);
+        this.camera.add(this.skiViewGroup);
+      }
+
+      buildFirstPersonCarriedGift() {
+        this.carriedGiftViewGroup = new THREE.Group();
+        this.carriedGiftViewGroup.visible = false;
+
+        const boxMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.42 });
+        const lidMat = new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.38 });
+        const ribMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.28, metalness: 0.35 });
+        const gloveMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.75 });
+        const sleeveMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.85 });
+
+        const giftBox = new THREE.Group();
+        giftBox.position.set(0, -0.34, -0.58);
+        giftBox.rotation.set(0.14, 0.22, 0);
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.32), boxMat);
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 0.35), lidMat);
+        lid.position.y = 0.145;
+        const rib1 = new THREE.Mesh(new THREE.BoxGeometry(0.355, 0.31, 0.055), ribMat);
+        const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.31, 0.355), ribMat);
+        const bowL = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.015, 6, 12), ribMat);
+        bowL.position.set(-0.04, 0.19, 0);
+        bowL.rotation.y = 0.4;
+        const bowR = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.015, 6, 12), ribMat);
+        bowR.position.set(0.04, 0.19, 0);
+        bowR.rotation.y = -0.4;
+        giftBox.add(body, lid, rib1, rib2, bowL, bowR);
+
+        [-0.19, 0.19].forEach((hx) => {
+          const hand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.095, 0.13), gloveMat);
+          hand.position.set(hx, -0.36, -0.54);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.28), sleeveMat);
+          arm.position.set(hx * 1.15, -0.42, -0.34);
+          arm.rotation.x = 0.24;
+          arm.rotation.y = hx < 0 ? -0.18 : 0.18;
+          this.carriedGiftViewGroup.add(hand, arm);
+        });
+
+        this.carriedGiftViewGroup.add(giftBox);
+        this.camera.add(this.carriedGiftViewGroup);
+      }
+
+      showKillToast(msg) {
+        const banner = document.getElementById('multiKillBanner');
+        if (!banner) return;
+        banner.textContent = msg;
+        banner.style.color = '#38bdf8';
+        banner.style.borderColor = '#38bdf8';
+        banner.classList.remove('show');
+        void banner.offsetWidth;
+        banner.classList.add('show');
+        clearTimeout(this.skiToastTimer);
+        this.skiToastTimer = setTimeout(() => {
+          banner.classList.remove('show');
+          banner.style.color = '';
+          banner.style.borderColor = '';
+        }, 2400);
+      }
+
+      buildGiftZones() {
+        const defs = [
+          { id: 'center', label: 'ORTA ALAN', x: 0, z: 0, radius: 9.5, color: '#facc15' },
+          { id: 'blue', label: 'MAVİ ALAN', x: 0, z: 88, radius: 6.5, color: '#38bdf8' },
+          { id: 'red', label: 'KIRMIZI ALAN', x: 0, z: -88, radius: 6.5, color: '#ef4444' },
+        ];
+        this.giftMatch.zones = defs;
+        defs.forEach((zDef) => {
+          const group = new THREE.Group();
+          const segs = 48;
+          const ringMat = new THREE.MeshBasicMaterial({ color: zDef.color, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            const x0 = zDef.x + Math.cos(a0) * zDef.radius;
+            const z0 = zDef.z + Math.sin(a0) * zDef.radius;
+            const x1 = zDef.x + Math.cos(a1) * zDef.radius;
+            const z1 = zDef.z + Math.sin(a1) * zDef.radius;
+            const mx = (x0 + x1) * 0.5;
+            const mz = (z0 + z1) * 0.5;
+            const my = getTerrainHeight(mx, mz) + 0.24;
+            const segLen = Math.hypot(x1 - x0, z1 - z0) + 0.08;
+            const segMesh = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.26, 0.55), ringMat);
+            segMesh.position.set(mx, my, mz);
+            segMesh.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+            group.add(segMesh);
+          }
+
+          const gy = getTerrainHeight(zDef.x, zDef.z) + 0.18;
+          const beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.22, 0.55, 22, 12, 1, true),
+            new THREE.MeshBasicMaterial({ color: zDef.color, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })
+          );
+          beam.position.set(zDef.x, gy + 11, zDef.z);
+          group.add(beam);
+
+          this.arenaGroup.add(group);
+        });
+      }
+
+      initGiftMatchState() {
+        if (MAP_CONFIG.id !== 'yeniyil') return;
+        this.giftMatch.gifts = [];
+        this.giftMatch.totalSpawned = 0;
+        this.giftMatch.respawnTimer = 0;
+        this.giftMatch.centerNeedsSpawn = false;
+        this.player.carryingGift = null;
+        this.spawnGiftEntity(0, 0, 'center');
+        this.giftMatch.totalSpawned = 1;
+        this.updateHUD();
+      }
+
+      spawnGiftEntity(x, z, zoneId = null) {
+        const group = new THREE.Group();
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(1.45, 1.45, 1.45),
+          new THREE.MeshStandardMaterial({ color: '#dc2626', emissive: '#ef4444', emissiveIntensity: 0.45, roughness: 0.35 })
+        );
+        const ribMat = new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#facc15', emissiveIntensity: 0.6, roughness: 0.25 });
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(1.54, 1.54, 0.3), ribMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.54, 1.54), ribMat);
+        const beacon = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.32, 12, 10, 1, true),
+          new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })
+        );
+        beacon.position.y = 6.5;
+        group.add(box, r1, r2, beacon);
+
+        const gy = getTerrainHeight(x, z);
+        group.position.set(x, gy + 1.45, z);
+        this.scene.add(group);
+
+        const gift = {
+          id: `gift_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          x,
+          z,
+          zoneId,
+          carrier: null,
+          mesh: group,
+        };
+        this.giftMatch.gifts.push(gift);
+        return gift;
+      }
+
+      getGiftZoneCounts() {
+        let blue = 0;
+        let red = 0;
+        for (const g of this.giftMatch.gifts) {
+          if (g.zoneId === 'blue') blue++;
+          else if (g.zoneId === 'red') red++;
+        }
+        return { blue, red };
+      }
+
+      dropGiftAt(gift, x, z) {
+        if (!gift) return;
+        gift.carrier = null;
+        gift.zoneId = null;
+        gift.x = x;
+        gift.z = z;
+        const gy = getTerrainHeight(x, z);
+        gift.mesh.position.set(x, gy + 1.45, z);
+        gift.mesh.scale.setScalar(1);
+        gift.mesh.visible = true;
+      }
+
+      updateGiftMatch(dt, now) {
+        const respawnBanner = document.getElementById('giftRespawnBanner');
+        const grabBtn = document.getElementById('grabGiftBtn');
+        if (MAP_CONFIG.id !== 'yeniyil') {
+          if (respawnBanner) respawnBanner.style.display = 'none';
+          if (grabBtn) grabBtn.style.display = 'none';
+          return;
+        }
+        const gm = this.giftMatch;
+
+        // Ortadaki hediye alindiktan her 3 dakikada (180 sn) bir yeni hediye (toplam 3 adet)
+        if (gm.centerNeedsSpawn && gm.totalSpawned < gm.maxGifts) {
+          gm.respawnTimer = Math.max(0, gm.respawnTimer - dt);
+          if (respawnBanner) {
+            const rm = String(Math.floor(gm.respawnTimer / 60)).padStart(2, '0');
+            const rs = String(Math.ceil(gm.respawnTimer) % 60).padStart(2, '0');
+            respawnBanner.style.display = 'block';
+            respawnBanner.textContent = `🎁 Yeni hediye ${rm}:${rs} sonra çıkacak (${gm.totalSpawned}/${gm.maxGifts})`;
+          }
+          if (gm.respawnTimer <= 0) {
+            gm.centerNeedsSpawn = false;
+            gm.totalSpawned += 1;
+            this.spawnGiftEntity(0, 0, 'center');
+            this.sound.playSwitch();
+            this.showKillToast(`🎁 Ortadaki alanda yeni hediye paketi çıktı! (${gm.totalSpawned}/3)`);
+            if (respawnBanner) respawnBanner.style.display = 'none';
+          }
+        } else if (respawnBanner) {
+          respawnBanner.style.display = 'none';
+        }
+
+        // Hediye animasyonu (yerde veya botun basinin ustunde)
+        for (const g of gm.gifts) {
+          if (!g.mesh) continue;
+          if (g.carrier && g.carrier !== this.player) {
+            g.mesh.visible = true;
+            g.mesh.scale.setScalar(0.58);
+            const cy = g.carrier.yaw || 0;
+            const hx = g.carrier.pos.x - Math.sin(cy) * 0.62;
+            const hz = g.carrier.pos.z - Math.cos(cy) * 0.62;
+            g.mesh.position.set(hx, g.carrier.pos.y + 1.08, hz);
+            g.mesh.rotation.y = cy;
+          } else if (g.mesh.visible) {
+            g.mesh.scale.setScalar(1);
+            g.mesh.rotation.y += dt * 1.9;
+            g.mesh.position.y = getTerrainHeight(g.x, g.z) + 1.45 + Math.sin(now * 0.004) * 0.22;
+          }
+        }
+
+        const blueZone = gm.zones.find((z) => z.id === 'blue');
+        const redZone = gm.zones.find((z) => z.id === 'red');
+
+        const completePickup = (g, carrierTeam, carrierRef, isLocalPlayer) => {
+          const wasInCenter = g.zoneId === 'center';
+          const wasStolenFrom = g.zoneId && g.zoneId !== 'center' && g.zoneId !== carrierTeam;
+          g.carrier = carrierRef;
+          g.zoneId = null;
+          g.mesh.visible = false;
+          carrierRef.carryingGift = g;
+          if (wasInCenter && gm.totalSpawned < gm.maxGifts) {
+            gm.centerNeedsSpawn = true;
+            gm.respawnTimer = 180;
+          }
+          if (isLocalPlayer) {
+            if (this.player.isSkiing) this.toggleSkiing(false);
+            this.player.grabProgress = 0;
+            this.player.giftHoldPressed = false;
+            this.player.grabTargetGift = null;
+            this.sound.playSwitch();
+            this.showKillToast(wasStolenFrom ? '🕵️ Rakip alandan hediye çaldın! Kendi alanına götür!' : '🎁 Hediyeyi aldın! Kendi takım çemberine götür!');
+          } else if (wasStolenFrom) {
+            this.showKillToast(`⚠️ ${carrierRef.name || 'Rakip'} alandan hediye çaldı!`);
+          }
+          this.updateHUD();
+        };
+
+        const tryDeposit = (carrierPos, carrierTeam, carrierRef, isLocalPlayer) => {
+          const g = carrierRef.carryingGift;
+          if (!g) return;
+          const ownZone = carrierTeam === 'blue' ? blueZone : redZone;
+          if (!ownZone) return;
+          const d2 = (carrierPos.x - ownZone.x) ** 2 + (carrierPos.z - ownZone.z) ** 2;
+          if (d2 <= ownZone.radius * ownZone.radius) {
+            const existing = gm.gifts.filter((item) => item.zoneId === carrierTeam).length;
+            const angle = existing * 2.1;
+            const offsetR = existing === 0 ? 0 : 2.1;
+            const dx = ownZone.x + Math.cos(angle) * offsetR;
+            const dz = ownZone.z + Math.sin(angle) * offsetR;
+            g.carrier = null;
+            g.zoneId = carrierTeam;
+            g.x = dx;
+            g.z = dz;
+            g.mesh.position.set(dx, getTerrainHeight(dx, dz) + 1.45, dz);
+            g.mesh.scale.setScalar(1);
+            g.mesh.visible = true;
+            carrierRef.carryingGift = null;
+            this.sound.playElim();
+            const counts = this.getGiftZoneCounts();
+            this.showKillToast(
+              `${carrierTeam === 'blue' ? '🔵 Mavi Takım' : '🔴 Kırmızı Takım'} alana hediye bıraktı! (🎁 ${counts.blue} - ${counts.red})`
+            );
+            this.updateHUD();
+          }
+        };
+
+        // Yerel oyuncu icin 5 saniye basili tutarak hediye kapma
+        if (!this.player.isDead && !this.player.carryingGift) {
+          let nearGift = null;
+          let bestD2 = 4.6 * 4.6;
+          for (const g of gm.gifts) {
+            if (g.carrier || g.zoneId === this.player.team) continue;
+            const d2 = (this.player.pos.x - g.x) ** 2 + (this.player.pos.z - g.z) ** 2;
+            if (d2 <= bestD2) {
+              bestD2 = d2;
+              nearGift = g;
+            }
+          }
+          this.player.grabTargetGift = nearGift;
+          if (nearGift) {
+            const holding = Boolean(this.player.giftHoldPressed || this.keys['e']);
+            if (this.player.isSkiing) {
+              this.player.grabProgress = 0;
+              if (holding && (!this._lastSkiGiftWarn || now - this._lastSkiGiftWarn > 1400)) {
+                this._lastSkiGiftWarn = now;
+                this.showKillToast('⛷️ Kayaktayken hediye alamazsın! Önce kayaktan in [G].');
+              }
+              if (grabBtn && !this.player.carryingGift) {
+                grabBtn.style.display = 'block';
+                const fillEl = document.getElementById('grabGiftFill');
+                const txtEl = document.getElementById('grabGiftText');
+                if (fillEl) fillEl.style.width = '0%';
+                if (txtEl) txtEl.textContent = '⛷️ Önce Kayaktan İn [G]';
+              }
+            } else {
+              if (holding) {
+                this.firing = false;
+                if (this.player.ads) this.toggleADS(false);
+                this.player.grabProgress = Math.min(5.0, this.player.grabProgress + dt);
+                if (this.player.grabProgress >= 5.0) {
+                  completePickup(nearGift, this.player.team, this.player, true);
+                }
+              } else {
+                this.player.grabProgress = 0;
+              }
+              if (grabBtn && !this.player.carryingGift) {
+                grabBtn.style.display = 'block';
+                const fillEl = document.getElementById('grabGiftFill');
+                const txtEl = document.getElementById('grabGiftText');
+                const pct = Math.min(100, Math.round((this.player.grabProgress / 5.0) * 100));
+                if (fillEl) fillEl.style.width = `${pct}%`;
+                if (txtEl) {
+                  const rem = Math.max(0, 5.0 - this.player.grabProgress).toFixed(1);
+                  txtEl.textContent = holding ? `⏳ ALINIYOR... ${rem} sn` : '🎁 HEDİYEYİ KAP [E] (5s Basılı Tut)';
+                }
+              }
+            }
+          } else {
+            this.player.grabProgress = 0;
+            this.player.giftHoldPressed = false;
+            if (grabBtn) grabBtn.style.display = 'none';
+          }
+        } else {
+          this.player.grabProgress = 0;
+          this.player.grabTargetGift = null;
+          if (grabBtn) grabBtn.style.display = 'none';
+        }
+
+        if (!this.player.isDead) {
+          tryDeposit(this.player.pos, this.player.team, this.player, true);
+        }
+        this.syncGiftWeaponLock();
+
+        // Botlar icin 5 saniye bekleme ile hediye kapma
+        for (const bot of this.bots) {
+          if (!bot.activeInMatch || bot.dead || !bot.hasLeftSafeZone) continue;
+          if (!bot.carryingGift) {
+            let nearG = null;
+            for (const g of gm.gifts) {
+              if (g.carrier || g.zoneId === bot.team) continue;
+              const d2 = (bot.pos.x - g.x) ** 2 + (bot.pos.z - g.z) ** 2;
+              if (d2 <= 3.6 * 3.6) { nearG = g; break; }
+            }
+            if (nearG) {
+              bot.grabTimer = (bot.grabTimer || 0) + dt;
+              if (bot.grabTimer >= 5.0) {
+                bot.grabTimer = 0;
+                completePickup(nearG, bot.team, bot, false);
+              }
+            } else {
+              bot.grabTimer = 0;
+            }
+          }
+          tryDeposit(bot.pos, bot.team, bot, false);
+        }
+      }
+
+      updateSkiUI() {
+        const btn = document.getElementById('skiBtn');
+        if (!btn) return;
+        const show = this.hudEditMode || (MAP_CONFIG.id === 'yeniyil' && this.player.hasSkis && this.matchStarted && !this.player.isDead);
+        btn.style.display = 'flex';
+        btn.style.visibility = show ? 'visible' : 'hidden';
+        btn.style.pointerEvents = show ? 'auto' : 'none';
+        btn.classList.toggle('active', this.player.isSkiing);
+        btn.textContent = this.player.isSkiing ? '🚶 İN' : '⛷️ KAYAK';
+      }
+
+      updateSnowReloadUI() {
+        const btn = document.getElementById('snowReloadBtn');
+        if (!btn) return;
+        const show = this.hudEditMode || (MAP_CONFIG.id === 'yeniyil' && this.matchStarted && !this.player.isDead);
+        btn.style.display = 'flex';
+        btn.style.visibility = show ? 'visible' : 'hidden';
+        btn.style.pointerEvents = show ? 'auto' : 'none';
+        const reloading = Boolean(this.player.snowReloading);
+        btn.classList.toggle('reloading', reloading);
+        btn.textContent = reloading ? `⏳ ${this.player.snowAmmo}/${this.player.snowMaxAmmo}` : `❄️ ${this.player.snowAmmo}/${this.player.snowMaxAmmo}`;
+      }
+
+      updateSnowWallUI() {
+        const btn = document.getElementById('snowWallBtn');
+        if (!btn) return;
+        const show = this.hudEditMode || (MAP_CONFIG.id === 'yeniyil' && this.matchStarted && !this.player.isDead);
+        btn.style.display = 'flex';
+        btn.style.visibility = show ? 'visible' : 'hidden';
+        btn.style.pointerEvents = show ? 'auto' : 'none';
+        const onCd = this.player.snowWallCooldown > 0;
+        btn.classList.toggle('cooldown', onCd);
+        btn.textContent = onCd ? `⏳ ${Math.ceil(this.player.snowWallCooldown)}s` : '🧱 SİPER';
+      }
+
+      triggerSnowWall() {
+        if (!this.matchStarted || this.gameOver || this.player.isDead) return;
+        if (MAP_CONFIG.id !== 'yeniyil') return;
+        if (this.player.catapultFlight || this.player.getUpTimer > 0) return;
+        if (this.player.isSkiing) {
+          this.showKillToast('⛷️ Kayarken siper öremezsin! Önce kayaktan in [G].');
+          return;
+        }
+        if (this.player.snowWallCooldown > 0) {
+          this.showKillToast(`🧱 Kardan siper hazırlanıyor (${Math.ceil(this.player.snowWallCooldown)}s)...`);
+          return;
+        }
+        const fx = -Math.sin(this.player.yaw);
+        const fz = -Math.cos(this.player.yaw);
+        const wx = this.player.pos.x + fx * 3.1;
+        const wz = this.player.pos.z + fz * 3.1;
+        this.player.snowWallCooldown = 14.0;
+        this.updateSnowWallUI();
+        this.spawnSnowWall(wx, wz, this.player.yaw, this.player.team, true);
+        this.sound.playNoiseBurst(0.18, 280, 0.25);
+        this.showKillToast('🧱 Kardan siper örüldü! (10 sn)');
+      }
+
+      spawnSnowWall(x, z, yaw, team, broadcast = false) {
+        const gy = getTerrainHeight(x, z, 0);
+        const group = new THREE.Group();
+        group.position.set(x, gy, z);
+        group.rotation.y = yaw;
+
+        const snowTex = createRichTexture('#ffffff', '#e2e8f0', 'snow');
+        const wallMat = new THREE.MeshStandardMaterial({ map: snowTex, color: '#ffffff', roughness: 0.94, transparent: true, opacity: 1 });
+        const moundMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.96, transparent: true, opacity: 1 });
+        const iceMat = new THREE.MeshStandardMaterial({
+          color: team === 'blue' ? '#38bdf8' : '#fb7185',
+          roughness: 0.35,
+          transparent: true,
+          opacity: 0.9,
+        });
+
+        const wallMeshes = [];
+        const colliders = [];
+        const arcR = 3.2;
+        const angles = [-0.62, -0.31, 0, 0.31, 0.62];
+
+        angles.forEach((ang, idx) => {
+          const lx = Math.sin(ang) * arcR;
+          const lz = (1 - Math.cos(ang)) * arcR * 0.95;
+          const segH = idx === 2 ? 1.85 : (idx === 1 || idx === 3 ? 1.72 : 1.5);
+          const segMesh = new THREE.Mesh(new THREE.BoxGeometry(1.32, segH, 0.92), wallMat);
+          segMesh.position.set(lx, segH / 2, lz);
+          segMesh.rotation.y = -ang;
+          segMesh.castShadow = true;
+          segMesh.receiveShadow = true;
+          group.add(segMesh);
+          this.worldMeshes.push(segMesh);
+          wallMeshes.push(segMesh);
+
+          // Ustte yumusak kar yigini
+          const snowTop = new THREE.Mesh(new THREE.SphereGeometry(0.66, 8, 6), moundMat);
+          snowTop.scale.set(1.1, 0.48, 0.85);
+          snowTop.position.set(lx, segH, lz);
+          snowTop.rotation.y = -ang;
+          group.add(snowTop);
+
+          // Dunya koordinatinda carpisma kutusu
+          const cosY = Math.cos(yaw);
+          const sinY = Math.sin(yaw);
+          const wx = x + lx * cosY + lz * sinY;
+          const wz = z - lx * sinY + lz * cosY;
+          const col = { x: wx, z: wz, w: 1.25, h: segH + 0.3, d: 1.25, minY: gy - 1.5, maxY: gy + segH + 0.4 };
+          this.colliders.push(col);
+          colliders.push(col);
+        });
+
+        // Iki uca takim buz kristali
+        [-0.68, 0.68].forEach((ang) => {
+          const lx = Math.sin(ang) * arcR;
+          const lz = (1 - Math.cos(ang)) * arcR * 0.95;
+          const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), iceMat);
+          crystal.position.set(lx, 1.65, lz);
+          group.add(crystal);
+        });
+
+        group.scale.y = 0.1;
+        this.arenaGroup.add(group);
+        this.snowWalls.push({ group, wallMeshes, colliders, age: 0, ttl: 10.0, mats: [wallMat, moundMat, iceMat] });
+
+        if (broadcast && this.mp && this.mp.connections.size > 0) {
+          this.mp.send('snow_wall', { x, z, yaw, team });
+        }
+      }
+
+      updateSnowWalls(dt) {
+        if (!this.snowWalls || this.snowWalls.length === 0) return;
+        this.snowWalls = this.snowWalls.filter((w) => {
+          w.age += dt;
+          if (w.age < 0.22) {
+            w.group.scale.y = Math.max(0.1, w.age / 0.22);
+          } else if (w.age > w.ttl - 1.5) {
+            const rem = Math.max(0, (w.ttl - w.age) / 1.5);
+            w.group.scale.y = Math.max(0.05, rem);
+            w.mats.forEach((m) => { m.opacity = rem; });
+          } else {
+            w.group.scale.y = 1;
+          }
+          if (w.age >= w.ttl) {
+            this.arenaGroup.remove(w.group);
+            w.wallMeshes.forEach((m) => {
+              const wmIdx = this.worldMeshes.indexOf(m);
+              if (wmIdx !== -1) this.worldMeshes.splice(wmIdx, 1);
+            });
+            w.colliders.forEach((c) => {
+              const colIdx = this.colliders.indexOf(c);
+              if (colIdx !== -1) this.colliders.splice(colIdx, 1);
+            });
+            return false;
+          }
+          return true;
+        });
+      }
+
+      syncGiftWeaponLock() {
+        const locked = Boolean(
+          this.player.carryingGift ||
+          this.player.grabProgress > 0 ||
+          (this.player.giftHoldPressed && this.player.grabTargetGift) ||
+          this.player.catapultFlight ||
+          this.player.getUpTimer > 0
+        );
+        if (this.weaponGroup) {
+          const scopeActive = this.player.ads && this.getActiveWeapon().hasScope;
+          this.weaponGroup.visible = !this.player.isSkiing && !locked && !scopeActive;
+        }
+        if (this.carriedGiftViewGroup) {
+          this.carriedGiftViewGroup.visible = Boolean(this.player.carryingGift && !this.player.isDead && !this.player.isSkiing);
+          if (this.carriedGiftViewGroup.visible) {
+            const moving = Math.abs(this.joyX || 0) > 0.1 || Math.abs(this.joyY || 0) > 0.1 || this.keys['w'] || this.keys['a'] || this.keys['s'] || this.keys['d'];
+            const bob = moving ? Math.sin(performance.now() * 0.011) * 0.018 : Math.sin(performance.now() * 0.003) * 0.005;
+            this.carriedGiftViewGroup.position.y = bob;
+          }
+        }
+        return locked;
+      }
+
+      triggerSnowReload() {
+        if (!this.matchStarted || this.gameOver || this.player.isDead) return;
+        if (MAP_CONFIG.id !== 'yeniyil') return;
+        if (this.player.isSkiing) {
+          this.showKillToast('⛷️ Kayarken kartopu dolduramazsın! Önce kayaktan in [G].');
+          return;
+        }
+        if (this.syncGiftWeaponLock()) {
+          this.showKillToast('🎁 Hediye alırken veya taşırken silah kullanamazsın!');
+          return;
+        }
+        if (this.player.snowReloading) return;
+        if (this.player.snowAmmo >= this.player.snowMaxAmmo) {
+          this.showKillToast('❄️ Kartopu zaten dolu (22/22)!');
+          return;
+        }
+        this.firing = false;
+        this.player.inspectTimer = 0;
+        if (this.player.ads) this.toggleADS(false);
+        this.player.snowReloading = true;
+        this.player.snowReloadStepTimer = 0;
+        this.player.snowReloadAnimPhase = 0;
+        this.sound.playSwitch();
+        this.updateSnowReloadUI();
+        this.updateSnowWallUI();
+      }
+
+      toggleSkiing(forceState) {
+        if (MAP_CONFIG.id !== 'yeniyil' || !this.player.hasSkis || !this.matchStarted || this.player.isDead) return;
+        const next = typeof forceState === 'boolean' ? forceState : !this.player.isSkiing;
+        if (next === this.player.isSkiing) return;
+
+        if (next && this.player.carryingGift) {
+          this.showKillToast('🎁 Hediye taşırken kayak kullanamazsın!');
+          return;
+        }
+        this.player.isSkiing = next;
+        if (next) {
+          this.firing = false;
+          this.player.inspectTimer = 0;
+          this.player.snowReloading = false;
+          this.player.snowReloadStepTimer = 0;
+          this.updateSnowReloadUI();
+        this.updateSnowWallUI();
+          if (this.player.ads) this.toggleADS(false);
+          if (this.player.crouching) this.setCrouch(false);
+          this.weaponGroup.visible = false;
+          if (this.skiViewGroup) this.skiViewGroup.visible = true;
+          const fx = -Math.sin(this.player.yaw);
+          const fz = -Math.cos(this.player.yaw);
+          this.player.skiVelX = fx * 11.5;
+          this.player.skiVelZ = fz * 11.5;
+          this.showKillToast('⛷️ Kayak takıldı! İnmek için [G] veya İN butonuna bas.');
+        } else {
+          this.weaponGroup.visible = true;
+          if (this.skiViewGroup) this.skiViewGroup.visible = false;
+          this.player.skiVelX = 0;
+          this.player.skiVelZ = 0;
+          this.player.skiRoll = 0;
+        }
+        this.sound.playSwitch();
+        this.updateSkiUI();
+      }
+
+      triggerCatapultLaunch(cat) {
+        if (!cat || !this.matchStarted || this.gameOver || this.player.isDead) return;
+        if (this.player.catapultFlight || this.player.getUpTimer > 0) return;
+        if (this.player.isSkiing) this.toggleSkiing(false);
+        this.firing = false;
+        this.player.snowReloading = false;
+        if (this.player.ads) this.toggleADS(false);
+        if (this.player.crouching) this.setCrouch(false);
+
+        const targetX = (Math.random() - 0.5) * 14;
+        const targetZ = (Math.random() - 0.5) * 14;
+        const targetY = getTerrainHeight(targetX, targetZ, 0);
+
+        cat.armAnim = 1.0;
+        this.player.catapultFlight = {
+          startX: this.player.pos.x,
+          startY: this.player.pos.y,
+          startZ: this.player.pos.z,
+          targetX,
+          targetY,
+          targetZ,
+          peakH: 23.0,
+          elapsed: 0,
+          duration: 2.15,
+        };
+        const btn = document.getElementById('catapultBtn');
+        if (btn) btn.style.display = 'none';
+        this.sound.playNoiseBurst(0.28, 420, 0.35);
+        this.showKillToast('🚀 Mancınık ateşlendi! Merkeze uçuyorsun!');
+      }
+
+      updateCatapults(dt) {
+        const btn = document.getElementById('catapultBtn');
+        let nearCat = null;
+        for (const cat of this.catapults) {
+          if (cat.armAnim > 0) {
+            cat.armAnim = Math.max(0, cat.armAnim - dt * 1.6);
+            cat.armPivot.rotation.x = Math.sin(cat.armAnim * Math.PI) * 1.15;
+          } else {
+            cat.armPivot.rotation.x = 0;
+          }
+          if (cat.team === this.player.team && !this.player.isDead && !this.player.catapultFlight && this.player.getUpTimer <= 0) {
+            const d2 = (this.player.pos.x - cat.x) ** 2 + (this.player.pos.z - cat.z) ** 2;
+            if (d2 <= 5.2 * 5.2) nearCat = cat;
+          }
+        }
+        this.player.nearCatapult = nearCat;
+        if (btn) {
+          btn.style.display = (MAP_CONFIG.id === 'yeniyil' && nearCat && this.matchStarted && !this.player.isDead) ? 'block' : 'none';
+        }
+      }
+
+      addSkiTrack(x, z, yaw) {
+        const gy = getTerrainHeight(x, z) + 0.03;
+        const trackGeo = new THREE.PlaneGeometry(0.62, 0.9);
+        const trackMat = new THREE.MeshBasicMaterial({ color: '#94a3b8', transparent: true, opacity: 0.45, depthWrite: false });
+        const mesh = new THREE.Mesh(trackGeo, trackMat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.rotation.z = -yaw;
+        mesh.position.set(x, gy, z);
+        this.scene.add(mesh);
+        this.skiTracks.push({ mesh, age: 0 });
+        if (this.skiTracks.length > 90) {
+          const old = this.skiTracks.shift();
+          this.scene.remove(old.mesh);
+          old.mesh.geometry.dispose();
+          old.mesh.material.dispose();
+        }
+      }
+
+      spawnSnowSpray(x, y, z) {
+        const geo = new THREE.SphereGeometry(0.09, 5, 5);
+        const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x + (Math.random() - 0.5) * 0.5, y + 0.12, z + (Math.random() - 0.5) * 0.5);
+        this.scene.add(mesh);
+        this.skiTracks.push({ mesh, age: 3.4, isSpray: true });
+      }
+
       updateWeaponModel() {
         const w = this.getActiveWeapon();
         const skinTex = getWeaponSkinTexture(w);
@@ -6169,7 +7912,14 @@
         let targetWeaponZ = (this.player.ads ? -0.36 : -0.45) + this.player.recoil;
         let rotY = 0;
 
-        if (this.player.inspectTimer > 0 && !this.player.ads) {
+        if (this.player.snowReloading) {
+          const scoop = 0.5 + 0.5 * Math.sin(this.player.snowReloadAnimPhase * Math.PI * 2);
+          targetWeaponX = 0.08;
+          targetWeaponY = -0.34 - 0.24 * scoop;
+          targetWeaponZ = -0.56 - 0.12 * scoop;
+          rotX = -0.68 - 0.25 * scoop;
+          rotZ = 0.32;
+        } else if (this.player.inspectTimer > 0 && !this.player.ads) {
           this.player.inspectTimer = Math.max(0, this.player.inspectTimer - dt);
           const dur = this.player.inspectDuration || 2.9;
           const p = 1 - (this.player.inspectTimer / dur);
@@ -6294,6 +8044,7 @@
           dead: false,
           activeInMatch: true,
           hasLeftSafeZone: false,
+          hasFiredThisLife: false,
           targetGateX: 0,
           respawnTimer: 0,
           lastShot: 0,
@@ -6312,13 +8063,15 @@
         }
         const gates = MAP_CONFIG.gatePositionsX;
         bot.targetGateX = gates[Math.floor(Math.random() * gates.length)];
-        const zBase = bot.team === 'blue' ? (MAP_CONFIG.blueGateZ + 9) : (MAP_CONFIG.redGateZ - 9);
+        const safeOff = MAP_CONFIG.id === 'yeniyil' ? 23 : 9;
+        const zBase = bot.team === 'blue' ? (MAP_CONFIG.blueGateZ + safeOff) : (MAP_CONFIG.redGateZ - safeOff);
         bot.pos.set(bot.targetGateX + (Math.random() - 0.5) * 8, 0, zBase + (Math.random() - 0.5) * 4);
         bot.mesh.position.copy(bot.pos);
         bot.mesh.visible = true;
         bot.hp = 100;
         bot.dead = false;
         bot.hasLeftSafeZone = false;
+        bot.hasFiredThisLife = false;
         const halfW = MAP_CONFIG.width / 2;
         const lanes = [-halfW * 0.62, -halfW * 0.34, 0, halfW * 0.34, halfW * 0.62];
         bot.flankX = lanes[Math.floor(Math.random() * lanes.length)];
@@ -6395,7 +8148,7 @@
 
       applyRemoteBotHitOnHost(hit) {
         const bot = this.bots.find((b) => b.id === hit.botId);
-        if (!bot || bot.dead || !bot.activeInMatch || !bot.hasLeftSafeZone) return;
+        if (!bot || bot.dead || !bot.activeInMatch || !this.isEntityVulnerable(bot.pos, bot.team, bot.hasLeftSafeZone, bot.hasFiredThisLife)) return;
         bot.hp -= hit.damage;
         if (bot.hp <= 0) {
           if (hit.effect) {
@@ -6494,12 +8247,15 @@
 
       respawnPlayer() {
         const isBlue = this.player.team === 'blue';
-        this.player.pos.set(0, STAND_HEIGHT, isBlue ? (MAP_CONFIG.blueGateZ + 10) : (MAP_CONFIG.redGateZ - 10));
+        const pOff = MAP_CONFIG.id === 'yeniyil' ? 25 : 10;
+        const pX = MAP_CONFIG.id === 'yeniyil' ? 8 : 0;
+        this.player.pos.set(pX, STAND_HEIGHT, isBlue ? (MAP_CONFIG.blueGateZ + pOff) : (MAP_CONFIG.redGateZ - pOff));
         this.player.yaw = isBlue ? 0 : Math.PI;
         this.player.pitch = 0;
         this.player.hp = 100;
         this.player.streak = 0;
         this.player.hasLeftSafeZone = false;
+        this.player.hasFiredThisLife = false;
         this.updateWeaponBarLockState();
         this.setCrouch(false);
 
@@ -7180,11 +8936,47 @@
 
       playerShoot(now) {
         if (!this.matchStarted || this.gameOver || this.player.isDead) return;
+        if (this.player.isSkiing) {
+          if (now - this.player.skiWarnTime > 1500) {
+            this.player.skiWarnTime = now;
+            this.showKillToast('⛷️ Kayarken silah kullanamazsın! İnmek için [G] / İN bas.');
+          }
+          return;
+        }
+        if (this.player.catapultFlight || this.player.getUpTimer > 0) return;
+        if (this.syncGiftWeaponLock()) {
+          if (now - this.player.giftWeaponWarnTime > 1500) {
+            this.player.giftWeaponWarnTime = now;
+            this.showKillToast('🎁 Hediye alırken veya taşırken silah kullanamazsın!');
+          }
+          return;
+        }
+        if (this.player.snowReloading) {
+          if (this.player.snowAmmo <= 0) return;
+          this.player.snowReloading = false;
+          this.player.snowReloadStepTimer = 0;
+          this.updateSnowReloadUI();
+        this.updateSnowWallUI();
+        }
+        if (MAP_CONFIG.id === 'yeniyil' && this.player.snowAmmo <= 0) {
+          if (now - this.player.snowEmptyWarnTime > 1400) {
+            this.player.snowEmptyWarnTime = now;
+            this.showKillToast('❄️ Kartopu bitti! [R] veya ❄️ DOLDUR ile yerden doldur.');
+          }
+          return;
+        }
         this.player.inspectTimer = 0;
         const w = this.getActiveWeapon();
         const cd = this.player.speedBoost > 0 ? w.cooldown * 0.65 : w.cooldown;
         if (now - this.player.lastShot < cd) return;
+        if (MAP_CONFIG.id === 'yeniyil') {
+          this.player.snowAmmo = Math.max(0, this.player.snowAmmo - 1);
+          this.syncWeaponSlotsBar();
+          this.updateSnowReloadUI();
+        this.updateSnowWallUI();
+        }
 
+        this.player.hasFiredThisLife = true;
         this.player.lastShot = now;
         this.player.recoil = this.player.crouching ? 0.05 : 0.08;
         this.player.weaponShotAnim = 1.0;
@@ -7244,7 +9036,19 @@
         const isTurret = source === 'turret';
         let mesh;
 
-        if (effect === 'fire') {
+        if (effect === 'snowball') {
+          const group = new THREE.Group();
+          const ball = new THREE.Mesh(
+            new THREE.SphereGeometry(0.15, 10, 10),
+            new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75, emissive: '#e0f2fe', emissiveIntensity: 0.25 })
+          );
+          const aura = new THREE.Mesh(
+            new THREE.SphereGeometry(0.2, 8, 8),
+            new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.42 })
+          );
+          group.add(ball, aura);
+          mesh = group;
+        } else if (effect === 'fire') {
           const group = new THREE.Group();
           const core = new THREE.Mesh(
             new THREE.SphereGeometry(0.085, 8, 8),
@@ -7598,7 +9402,7 @@
           this.mp.send('buum_fx', {});
 
           for (const bot of this.bots) {
-            if (bot.activeInMatch && bot.team === enemyTeam && !bot.dead && bot.hasLeftSafeZone) {
+            if (bot.activeInMatch && bot.team === enemyTeam && !bot.dead && this.isEntityVulnerable(bot.pos, bot.team, bot.hasLeftSafeZone, bot.hasFiredThisLife)) {
               this.spawnExplosionEffect(bot.pos, myTeam);
               this.add3DSplat(new THREE.Vector3(bot.pos.x, getTerrainHeight(bot.pos.x, bot.pos.z) + 0.02, bot.pos.z), new THREE.Vector3(0, 1, 0), myTeam);
               this.eliminateBot(this.playerName, myTeam, bot, true, 'bomb');
@@ -7623,6 +9427,10 @@
       }
 
       eliminateBot(killerName, killerTeam, bot, isPlayerKiller, source = 'weapon', killerBot = null) {
+        if (bot.carryingGift) {
+          this.dropGiftAt(bot.carryingGift, bot.pos.x, bot.pos.z);
+          bot.carryingGift = null;
+        }
         bot.dead = true;
         bot.respawnTimer = 2.8;
         bot.mesh.visible = false;
@@ -7640,31 +9448,50 @@
         }
       }
 
+      isInOwnSafeZone(pos, team) {
+        if (!pos) return false;
+        return team === 'blue'
+          ? pos.z >= MAP_CONFIG.blueGateZ - 0.5
+          : pos.z <= MAP_CONFIG.redGateZ + 0.5;
+      }
+
+      isEntityVulnerable(pos, team, hasLeftSafeZone, hasFired) {
+        if (MAP_CONFIG && MAP_CONFIG.id === 'yeniyil') {
+          if (this.isInOwnSafeZone(pos, team)) return Boolean(hasFired);
+          return true;
+        }
+        return Boolean(hasLeftSafeZone);
+      }
+
       resolveEntityMovement(pos, radius, team, hasLeftSafeZone) {
         const limitX = MAP_CONFIG.width / 2 - 1.4;
         const limitZ = MAP_CONFIG.length / 2 - 1.4;
         pos.x = Math.max(-limitX, Math.min(limitX, pos.x));
         pos.z = Math.max(-limitZ, Math.min(limitZ, pos.z));
 
-        if (team === 'blue' && hasLeftSafeZone) {
-          if (pos.z > MAP_CONFIG.blueGateZ - 0.85) {
-            pos.z = MAP_CONFIG.blueGateZ - 0.85;
-            if (pos === this.player.pos) this.showZoneAlert('🔒 Güvenli Alana Geri Dönülemez!');
+        if (!MAP_CONFIG || MAP_CONFIG.id !== 'yeniyil') {
+          if (team === 'blue' && hasLeftSafeZone) {
+            if (pos.z > MAP_CONFIG.blueGateZ - 0.85) {
+              pos.z = MAP_CONFIG.blueGateZ - 0.85;
+              if (pos === this.player.pos) this.showZoneAlert('🔒 Güvenli Alana Geri Dönülemez!');
+            }
+          } else if (team === 'red' && hasLeftSafeZone) {
+            if (pos.z < MAP_CONFIG.redGateZ + 0.85) {
+              pos.z = MAP_CONFIG.redGateZ + 0.85;
+              if (pos === this.player.pos) this.showZoneAlert('🔒 Güvenli Alana Geri Dönülemez!');
+            }
           }
-        } else if (team === 'red' && hasLeftSafeZone) {
-          if (pos.z < MAP_CONFIG.redGateZ + 0.85) {
-            pos.z = MAP_CONFIG.redGateZ + 0.85;
-            if (pos === this.player.pos) this.showZoneAlert('🔒 Güvenli Alana Geri Dönülemez!');
-          }
-        }
 
-        if (team === 'blue' && pos.z < MAP_CONFIG.redGateZ + 0.85) {
-          pos.z = MAP_CONFIG.redGateZ + 0.85;
-        } else if (team === 'red' && pos.z > MAP_CONFIG.blueGateZ - 0.85) {
-          pos.z = MAP_CONFIG.blueGateZ - 0.85;
+          if (team === 'blue' && pos.z < MAP_CONFIG.redGateZ + 0.85) {
+            pos.z = MAP_CONFIG.redGateZ + 0.85;
+          } else if (team === 'red' && pos.z > MAP_CONFIG.blueGateZ - 0.85) {
+            pos.z = MAP_CONFIG.blueGateZ - 0.85;
+          }
         }
 
         for (const obs of this.colliders) {
+          if (obs.minY !== undefined && pos.y < obs.minY - 0.3) continue;
+          if (obs.maxY !== undefined && pos.y >= obs.maxY - 0.25) continue;
           const halfW = obs.w / 2;
           const halfD = obs.d / 2;
           const closestX = Math.max(obs.x - halfW, Math.min(pos.x, obs.x + halfW));
@@ -7705,8 +9532,15 @@
       }
 
       updateHUD() {
-        document.getElementById('blueScore').textContent = `MAVİ: ${this.scores.blue}`;
-        document.getElementById('redScore').textContent = `KIRMIZI: ${this.scores.red}`;
+        if (MAP_CONFIG && MAP_CONFIG.id === 'yeniyil' && this.giftMatch) {
+          const counts = this.getGiftZoneCounts();
+          const carryTag = this.player && this.player.carryingGift ? ' [🎁]' : '';
+          document.getElementById('blueScore').textContent = `MAVİ 🎁: ${counts.blue}${this.player.team === 'blue' ? carryTag : ''}`;
+          document.getElementById('redScore').textContent = `KIRMIZI 🎁: ${counts.red}${this.player.team === 'red' ? carryTag : ''}`;
+        } else {
+          document.getElementById('blueScore').textContent = `MAVİ: ${this.scores.blue}`;
+          document.getElementById('redScore').textContent = `KIRMIZI: ${this.scores.red}`;
+        }
         document.getElementById('hpText').textContent = `CAN: ${Math.max(0, Math.ceil(this.player.hp))}`;
         document.getElementById('hpFill').style.width = `${Math.max(0, this.player.hp)}%`;
 
@@ -7866,6 +9700,10 @@
           if (k === 'c') this.setCrouch(!this.player.crouching);
           if (e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.triggerSlide();
           if (k === 'f') this.triggerInspect();
+          if (k === 'g') this.toggleSkiing();
+          if (k === 'q') this.triggerSnowWall();
+          if (k === 'e' && this.player.nearCatapult) this.triggerCatapultLaunch(this.player.nearCatapult);
+          if (k === 'r') this.triggerSnowReload();
         });
         window.addEventListener('keyup', (e) => (this.keys[e.key.toLowerCase()] = false));
 
@@ -8015,6 +9853,50 @@
         slideBtn.addEventListener('click', () => {
           this.triggerSlide();
         });
+        const grabGiftBtn = document.getElementById('grabGiftBtn');
+        if (grabGiftBtn) {
+          grabGiftBtn.addEventListener('pointerdown', (e) => {
+            if (this.hudEditMode) return;
+            e.preventDefault();
+            this.player.giftHoldPressed = true;
+          });
+          const stopGrab = () => { this.player.giftHoldPressed = false; };
+          grabGiftBtn.addEventListener('pointerup', stopGrab);
+          grabGiftBtn.addEventListener('pointercancel', stopGrab);
+          grabGiftBtn.addEventListener('pointerleave', stopGrab);
+        }
+        const catapultBtn = document.getElementById('catapultBtn');
+        if (catapultBtn) {
+          catapultBtn.addEventListener('pointerdown', (e) => {
+            if (this.hudEditMode) return;
+            e.preventDefault();
+            if (this.player.nearCatapult) this.triggerCatapultLaunch(this.player.nearCatapult);
+          });
+        }
+        const snowReloadBtn = document.getElementById('snowReloadBtn');
+        if (snowReloadBtn) {
+          snowReloadBtn.addEventListener('pointerdown', (e) => {
+            if (this.hudEditMode) return;
+            e.preventDefault();
+            this.triggerSnowReload();
+          });
+        }
+        const snowWallBtn = document.getElementById('snowWallBtn');
+        if (snowWallBtn) {
+          snowWallBtn.addEventListener('pointerdown', (e) => {
+            if (this.hudEditMode) return;
+            e.preventDefault();
+            this.triggerSnowWall();
+          });
+        }
+        const skiBtn = document.getElementById('skiBtn');
+        if (skiBtn) {
+          skiBtn.addEventListener('pointerdown', (e) => {
+            if (this.hudEditMode) return;
+            e.preventDefault();
+            this.toggleSkiing();
+          });
+        }
         const inspectBtn = document.getElementById('inspectBtn');
         inspectBtn.addEventListener('touchstart', (e) => {
           e.preventDefault();
@@ -8070,7 +9952,7 @@
       }
 
       triggerInspect() {
-        if (!this.matchStarted || this.gameOver || this.player.isDead) return;
+        if (!this.matchStarted || this.gameOver || this.player.isDead || this.player.isSkiing || this.syncGiftWeaponLock()) return;
         if (this.player.ads) this.toggleADS(false);
         this.player.inspectDuration = 2.9;
         this.player.inspectTimer = 2.9;
@@ -8079,6 +9961,7 @@
       }
 
       toggleADS(state) {
+        if (state && (this.player.isSkiing || this.syncGiftWeaponLock())) return;
         this.player.ads = state;
         if (this.player.ads) this.player.inspectTimer = 0;
         const w = this.getActiveWeapon();
@@ -8104,10 +9987,24 @@
           if (document.pointerLockElement) {
             try { document.exitPointerLock(); } catch (_) {}
           }
-          const blueWon = this.scores.blue >= this.scores.red;
           const title = document.getElementById('winnerText');
-          title.textContent = blueWon ? '🏆 MAVİ TAKIM KAZANDI!' : '💥 KIRMIZI TAKIM KAZANDI!';
-          title.style.color = blueWon ? '#38bdf8' : '#f87171';
+          if (MAP_CONFIG.id === 'yeniyil') {
+            const counts = this.getGiftZoneCounts();
+            if (counts.blue > counts.red) {
+              title.textContent = `🏆 MAVİ TAKIM KAZANDI! (🎁 ${counts.blue} - ${counts.red})`;
+              title.style.color = '#38bdf8';
+            } else if (counts.red > counts.blue) {
+              title.textContent = `💥 KIRMIZI TAKIM KAZANDI! (🎁 ${counts.blue} - ${counts.red})`;
+              title.style.color = '#f87171';
+            } else {
+              title.textContent = `🤝 BERABERE! (🎁 ${counts.blue} - ${counts.red})`;
+              title.style.color = '#fde047';
+            }
+          } else {
+            const blueWon = this.scores.blue >= this.scores.red;
+            title.textContent = blueWon ? '🏆 MAVİ TAKIM KAZANDI!' : '💥 KIRMIZI TAKIM KAZANDI!';
+            title.style.color = blueWon ? '#38bdf8' : '#f87171';
+          }
           this.renderEndMatchMVP();
           document.getElementById('finalStats').textContent = `Bu Maç: ${this.player.kills} Kill | Maç Kazancı: ${formatTL(this.player.money)} TL | Kayıtlı Toplam: ${formatTL(this.careerMoney)} TL`;
           document.getElementById('endOverlay').classList.add('show');
@@ -8316,6 +10213,86 @@
           return true;
         });
 
+        this.updateGiftMatch(dt, now);
+
+        // Yerden kartopu tek tek doldurma (her mermi 0.1 sn)
+        let reloadDipY = 0;
+        let reloadPitch = 0;
+        if (this.player.snowReloading) {
+          this.player.snowReloadStepTimer += dt;
+          this.player.snowReloadAnimPhase += dt * 4.5;
+          const scoop = 0.65 + 0.35 * Math.sin(this.player.snowReloadAnimPhase * Math.PI * 2);
+          reloadDipY = -0.32 * scoop;
+          reloadPitch = -0.22 * scoop;
+
+          while (this.player.snowReloadStepTimer >= 0.1 && this.player.snowAmmo < this.player.snowMaxAmmo) {
+            this.player.snowReloadStepTimer -= 0.1;
+            this.player.snowAmmo += 1;
+            this.sound.playNoiseBurst(0.035, 1900, 0.045, 'bandpass');
+
+            const fx = -Math.sin(this.player.yaw);
+            const fz = -Math.cos(this.player.yaw);
+            const sx = this.player.pos.x + fx * 0.85;
+            const sz = this.player.pos.z + fz * 0.85;
+            this.spawnSnowSpray(sx, getTerrainHeight(sx, sz) + 0.08, sz);
+
+            this.syncWeaponSlotsBar();
+            this.updateSnowReloadUI();
+        this.updateSnowWallUI();
+          }
+
+          if (this.player.snowAmmo >= this.player.snowMaxAmmo) {
+            this.player.snowReloading = false;
+            this.player.snowReloadStepTimer = 0;
+            this.sound.playSwitch();
+            this.syncWeaponSlotsBar();
+            this.updateSnowReloadUI();
+        this.updateSnowWallUI();
+            this.showKillToast('❄️ Kartopu dolduruldu (22/22)!');
+          }
+        }
+
+        // Kar yagisi ve kayak izleri guncelle (her zaman oyuncunun etrafinda kar yagar)
+        if (this.snowSystem) {
+          this.snowSystem.position.set(this.player.pos.x, this.player.pos.y, this.player.pos.z);
+          const posArr = this.snowSystem.geometry.attributes.position.array;
+          for (let i = 0; i < posArr.length; i += 3) {
+            posArr[i + 1] -= dt * 4.4;
+            posArr[i] += Math.sin(now * 0.0014 + i) * dt * 1.1;
+            posArr[i + 2] += Math.cos(now * 0.0011 + i) * dt * 0.6;
+            if (posArr[i + 1] < -2) {
+              posArr[i] = (Math.random() - 0.5) * 84;
+              posArr[i + 1] = 22 + Math.random() * 6;
+              posArr[i + 2] = (Math.random() - 0.5) * 84;
+            }
+          }
+          this.snowSystem.geometry.attributes.position.needsUpdate = true;
+        }
+        this.skiTracks = this.skiTracks.filter((tr) => {
+          tr.age += dt;
+          if (tr.isSpray) {
+            tr.mesh.position.y += dt * 1.1;
+            tr.mesh.material.opacity = Math.max(0, 0.85 * (1 - (tr.age - 3.4) / 0.55));
+            if (tr.age >= 3.95) {
+              this.scene.remove(tr.mesh);
+              tr.mesh.geometry.dispose();
+              tr.mesh.material.dispose();
+              return false;
+            }
+            return true;
+          }
+          if (tr.age >= 4.2) {
+            this.scene.remove(tr.mesh);
+            tr.mesh.geometry.dispose();
+            tr.mesh.material.dispose();
+            return false;
+          }
+          if (tr.age > 2.5) {
+            tr.mesh.material.opacity = Math.max(0, 0.45 * (1 - (tr.age - 2.5) / 1.7));
+          }
+          return true;
+        });
+
         // Boya İzlerini 5 Saniye Sonra Silmeye Başla
         this.splats = this.splats.filter((s) => {
           s.age += dt;
@@ -8356,7 +10333,83 @@
           const len = Math.hypot(forwardInput, rightInput);
           if (len > 1) { forwardInput /= len; rightInput /= len; }
 
-          if (this.player.slideTimer > 0) {
+          if (MAP_CONFIG.id === 'yeniyil') {
+            this.updateCatapults(dt);
+            this.updateSnowWalls(dt);
+            if (this.player.snowWallCooldown > 0) {
+              this.player.snowWallCooldown = Math.max(0, this.player.snowWallCooldown - dt);
+              this.updateSnowWallUI();
+            }
+          }
+          if (this.player.getUpTimer > 0) {
+            this.player.getUpTimer = Math.max(0, this.player.getUpTimer - dt);
+            this.firing = false;
+            forwardInput = 0;
+            rightInput = 0;
+          }
+
+          if (this.player.catapultFlight) {
+            const fl = this.player.catapultFlight;
+            fl.elapsed += dt;
+            const t = Math.min(1, fl.elapsed / fl.duration);
+            this.player.pos.x = fl.startX + (fl.targetX - fl.startX) * t;
+            this.player.pos.z = fl.startZ + (fl.targetZ - fl.startZ) * t;
+            const arcY = 4 * fl.peakH * t * (1 - t);
+            this.player.pos.y = fl.startY + (fl.targetY - fl.startY) * t + arcY;
+            if (t >= 1) {
+              this.player.catapultFlight = null;
+              this.player.pos.y = getTerrainHeight(this.player.pos.x, this.player.pos.z, 0);
+              this.player.getUpTimer = 2.0;
+              this.player.screenShake = 0.28;
+              this.sound.playNoiseBurst(0.24, 210, 0.4);
+              for (let s = 0; s < 6; s++) {
+                this.spawnSnowSpray(this.player.pos.x + (Math.random() - 0.5) * 2, this.player.pos.y, this.player.pos.z + (Math.random() - 0.5) * 2);
+              }
+              this.showKillToast('🤕 Sert iniş! Yerden kalkılıyor (2 sn)...');
+            }
+          } else if (this.player.isSkiing) {
+            const fx = -Math.sin(this.player.yaw);
+            const fz = -Math.cos(this.player.yaw);
+            const rx = Math.cos(this.player.yaw);
+            const rz = -Math.sin(this.player.yaw);
+
+            const gx = (getTerrainHeight(this.player.pos.x + 1.0, this.player.pos.z) - getTerrainHeight(this.player.pos.x - 1.0, this.player.pos.z)) * 0.5;
+            const gz = (getTerrainHeight(this.player.pos.x, this.player.pos.z + 1.0) - getTerrainHeight(this.player.pos.x, this.player.pos.z - 1.0)) * 0.5;
+
+            this.player.skiVelX += (-gx * 34.0 + fx * forwardInput * 28.0 + rx * rightInput * 10.5) * dt;
+            this.player.skiVelZ += (-gz * 34.0 + fz * forwardInput * 28.0 + rz * rightInput * 10.5) * dt;
+
+            const drag = Math.exp(-0.82 * dt);
+            this.player.skiVelX *= drag;
+            this.player.skiVelZ *= drag;
+
+            const skiSpeed = Math.hypot(this.player.skiVelX, this.player.skiVelZ);
+            if (skiSpeed > 36.0) {
+              this.player.skiVelX = (this.player.skiVelX / skiSpeed) * 36.0;
+              this.player.skiVelZ = (this.player.skiVelZ / skiSpeed) * 36.0;
+            }
+
+            this.player.pos.x += this.player.skiVelX * dt;
+            this.player.pos.z += this.player.skiVelZ * dt;
+
+            this.player.skiTrackDist += skiSpeed * dt;
+            if (this.player.skiTrackDist >= 0.85) {
+              this.player.skiTrackDist = 0;
+              this.addSkiTrack(this.player.pos.x, this.player.pos.z, this.player.yaw);
+              if (skiSpeed > 9.5) {
+                this.spawnSnowSpray(this.player.pos.x, getTerrainHeight(this.player.pos.x, this.player.pos.z), this.player.pos.z);
+              }
+            }
+
+            const targetRoll = -rightInput * Math.min(0.11, skiSpeed * 0.006);
+            this.player.skiRoll += (targetRoll - this.player.skiRoll) * Math.min(1, dt * 10);
+            if (this.skiViewGroup && this.skiLeftPole && this.skiRightPole) {
+              const poleSwing = forwardInput > 0.1 ? Math.sin(now * 0.012) * 0.25 : 0;
+              this.skiLeftPole.rotation.x = poleSwing;
+              this.skiRightPole.rotation.x = -poleSwing;
+              this.skiViewGroup.rotation.z = this.player.skiRoll * 1.4;
+            }
+          } else if (this.player.slideTimer > 0) {
             const slideT = this.player.slideTimer / 0.44;
             const slideSpeed = 11.0 + slideT * 6.5;
             this.player.pos.x += this.player.slideDirX * slideSpeed * dt;
@@ -8379,26 +10432,34 @@
             if (exited) {
               this.player.hasLeftSafeZone = true;
               this.updateWeaponBarLockState();
-              this.gateCurtains[this.player.team].forEach((m) => {
-                m.material.color.set('#ef4444');
-                m.material.opacity = 0.36;
-              });
+              if (MAP_CONFIG.id !== 'yeniyil') {
+                this.gateCurtains[this.player.team].forEach((m) => {
+                  m.material.color.set('#ef4444');
+                  m.material.opacity = 0.36;
+                });
+              }
             }
           }
 
-          this.resolveEntityMovement(this.player.pos, 0.75, this.player.team, this.player.hasLeftSafeZone);
+          if (!this.player.catapultFlight) this.resolveEntityMovement(this.player.pos, 0.75, this.player.team, this.player.hasLeftSafeZone);
 
           const isMoving = len > 0.1;
-          if (isMoving) {
-            this.player.bobTimer += dt * (this.player.crouching ? 7.5 : 11);
-            this.player.stepAccumulator += dt * (this.player.crouching ? 1.8 : 2.7);
-            if (this.player.stepAccumulator >= 1) {
-              this.player.stepAccumulator = 0;
-              this.sound.playFootstep(this.player.crouching);
+          if (this.player.isSkiing) {
+            const skiSpd = Math.hypot(this.player.skiVelX, this.player.skiVelZ);
+            bobY = skiSpd > 2 ? Math.sin(now * 0.015) * 0.02 : 0;
+            bobX = 0;
+          } else {
+            if (isMoving) {
+              this.player.bobTimer += dt * (this.player.crouching ? 7.5 : 11);
+              this.player.stepAccumulator += dt * (this.player.crouching ? 1.8 : 2.7);
+              if (this.player.stepAccumulator >= 1) {
+                this.player.stepAccumulator = 0;
+                this.sound.playFootstep(this.player.crouching);
+              }
             }
+            bobY = isMoving ? Math.sin(this.player.bobTimer) * (this.player.crouching ? 0.025 : 0.045) : 0;
+            bobX = isMoving ? Math.cos(this.player.bobTimer * 0.5) * 0.025 : 0;
           }
-          bobY = isMoving ? Math.sin(this.player.bobTimer) * (this.player.crouching ? 0.025 : 0.045) : 0;
-          bobX = isMoving ? Math.cos(this.player.bobTimer * 0.5) * 0.025 : 0;
         }
 
         if (now - this.lastNetSync > 65) {
@@ -8441,14 +10502,31 @@
           shakeRoll = (Math.random() - 0.5) * intensity * 0.16;
         }
 
-        const playerGroundY = getTerrainHeight(this.player.pos.x, this.player.pos.z);
+        let getUpDipY = 0;
+        let getUpPitch = 0;
+        let getUpRoll = 0;
+        if (this.player.getUpTimer > 0) {
+          const p = 1 - (this.player.getUpTimer / 2.0);
+          if (p < 0.25) {
+            getUpDipY = -1.08 * (p / 0.25);
+          } else {
+            const rise = (p - 0.25) / 0.75;
+            getUpDipY = -1.08 * (1 - rise * rise * (3 - 2 * rise));
+          }
+          getUpPitch = -0.38 * (1 - p);
+          getUpRoll = Math.sin(p * Math.PI) * 0.22;
+        }
+        const playerGroundY = this.player.catapultFlight
+          ? this.player.pos.y
+          : getTerrainHeight(this.player.pos.x, this.player.pos.z, this.player.pos.y);
         this.player.pos.y = playerGroundY;
-        this.camera.position.set(this.player.pos.x + shakeX, playerGroundY + this.player.currentEyeHeight + bobY + shakeY, this.player.pos.z);
+        this.camera.position.set(this.player.pos.x + shakeX, playerGroundY + this.player.currentEyeHeight + bobY + shakeY + reloadDipY + getUpDipY, this.player.pos.z);
         this.camera.rotation.y = this.player.yaw;
-        this.camera.rotation.x = this.player.pitch + this.player.recoil * 0.35;
-        this.camera.rotation.z = shakeRoll + (isSliding ? 0.055 : 0);
+        this.camera.rotation.x = this.player.pitch + this.player.recoil * 0.35 + reloadPitch + getUpPitch;
+        this.camera.rotation.z = shakeRoll + (isSliding ? 0.055 : 0) + (this.player.isSkiing ? this.player.skiRoll : 0) + getUpRoll;
 
-        const targetFov = this.player.ads ? this.getActiveWeapon().zoomFov : 72;
+        const skiSpdForFov = this.player.isSkiing ? Math.hypot(this.player.skiVelX, this.player.skiVelZ) : 0;
+        const targetFov = this.player.ads ? this.getActiveWeapon().zoomFov : (72 + Math.min(12, skiSpdForFov * 0.34));
         this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, dt * 14);
         this.camera.updateProjectionMatrix();
 
@@ -8458,11 +10536,11 @@
 
         if (!this.player.isDead) {
           let autoTargetLocked = false;
-          if (this.player.autoFire && this.player.hasLeftSafeZone) {
+          if (this.player.autoFire && (this.player.hasLeftSafeZone || this.player.pos.y > 1.5) && !this.player.isSkiing && !this.syncGiftWeaponLock()) {
             const ray = new THREE.Raycaster();
             ray.setFromCamera(new THREE.Vector2(0, 0), this.camera);
             for (const bot of this.bots) {
-              if (bot.activeInMatch && bot.team === enemyTeam && !bot.dead && bot.hasLeftSafeZone) {
+              if (bot.activeInMatch && bot.team === enemyTeam && !bot.dead && this.isEntityVulnerable(bot.pos, bot.team, bot.hasLeftSafeZone, bot.hasFiredThisLife)) {
                 const botCenter = new THREE.Vector3(bot.pos.x, bot.pos.y + 1.2, bot.pos.z);
                 if (ray.ray.distanceToPoint(botCenter) < 0.72 && this.hasLineOfSight(this.camera.position, botCenter)) {
                   autoTargetLocked = true;
@@ -8524,7 +10602,7 @@
               let nearestPos = null;
               let minDist = 46;
 
-              if (!this.player.isDead && bot.team !== this.player.team && this.player.hasLeftSafeZone) {
+              if (!this.player.isDead && bot.team !== this.player.team && this.isEntityVulnerable(this.player.pos, this.player.team, this.player.hasLeftSafeZone, this.player.hasFiredThisLife)) {
                 const dPlayer = bot.pos.distanceTo(this.player.pos);
                 if (dPlayer < minDist) {
                   minDist = dPlayer;
@@ -8532,7 +10610,7 @@
                 }
               }
               for (const other of this.bots) {
-                if (!other.activeInMatch || other.team === bot.team || other.dead || !other.hasLeftSafeZone) continue;
+                if (!other.activeInMatch || other.team === bot.team || other.dead || !this.isEntityVulnerable(other.pos, other.team, other.hasLeftSafeZone, other.hasFiredThisLife)) continue;
                 const d = bot.pos.distanceTo(other.pos);
                 if (d < minDist) {
                   minDist = d;
@@ -8556,7 +10634,25 @@
                 }
               }
 
-              if (nearestPos) {
+              let giftGoal = null;
+              if (MAP_CONFIG.id === 'yeniyil' && this.giftMatch) {
+                if (bot.carryingGift) {
+                  giftGoal = this.giftMatch.zones.find((z) => z.id === bot.team) || null;
+                } else {
+                  let bestD = 99999;
+                  for (const g of this.giftMatch.gifts) {
+                    if (g.carrier || g.zoneId === bot.team) continue;
+                    const d = (bot.pos.x - g.x) ** 2 + (bot.pos.z - g.z) ** 2;
+                    if (d < bestD) { bestD = d; giftGoal = g; }
+                  }
+                }
+              }
+
+              if (bot.carryingGift && giftGoal) {
+                const toHome = new THREE.Vector3(giftGoal.x - bot.pos.x, 0, giftGoal.z - bot.pos.z).normalize();
+                bot.pos.addScaledVector(toHome, botSpeed * 1.05 * dt);
+                bot.mesh.lookAt(giftGoal.x, 0, giftGoal.z);
+              } else if (nearestPos) {
                 const lookTarget = new THREE.Vector3(nearestPos.x, 0, nearestPos.z);
                 bot.mesh.lookAt(lookTarget);
 
@@ -8589,6 +10685,7 @@
                 }
 
                 if (canSee && now - bot.lastShot > 680) {
+                  bot.hasFiredThisLife = true;
                   bot.lastShot = now;
                   const shotDir = eyeTo.sub(eyeFrom).normalize();
                   shotDir.x += (Math.random() - 0.5) * 0.08;
@@ -8620,6 +10717,10 @@
                     });
                   }
                 }
+              } else if (giftGoal) {
+                const toGift = new THREE.Vector3(giftGoal.x - bot.pos.x, 0, giftGoal.z - bot.pos.z).normalize();
+                bot.pos.addScaledVector(toGift, botSpeed * 0.92 * dt);
+                bot.mesh.lookAt(giftGoal.x, 0, giftGoal.z);
               } else {
                 bot.aiTimer -= dt;
                 if (bot.aiTimer <= 0) {
@@ -8660,7 +10761,7 @@
           let minD = t.range || 34;
 
           for (const bot of this.bots) {
-            if (bot.activeInMatch && bot.team !== t.team && !bot.dead && bot.hasLeftSafeZone) {
+            if (bot.activeInMatch && bot.team !== t.team && !bot.dead && this.isEntityVulnerable(bot.pos, bot.team, bot.hasLeftSafeZone, bot.hasFiredThisLife)) {
               const d = t.mesh.position.distanceTo(bot.pos);
               if (d < minD && this.hasLineOfSight(new THREE.Vector3(t.mesh.position.x, t.mesh.position.y + 1.2, t.mesh.position.z), new THREE.Vector3(bot.pos.x, bot.pos.y + 1.2, bot.pos.z))) {
                 minD = d;
@@ -8782,7 +10883,7 @@
           }
 
           // Yerel Oyuncuya İsabet
-          if (!this.player.isDead && p.team !== this.player.team && this.player.hasLeftSafeZone) {
+          if (!this.player.isDead && p.team !== this.player.team && this.isEntityVulnerable(this.player.pos, this.player.team, this.player.hasLeftSafeZone, this.player.hasFiredThisLife)) {
             const hit = distPointToSegmentSq(this.player.pos, prevPos, p.pos);
             const playerHitHeight = (this.player.crouching || this.player.slideTimer > 0) ? 1.22 : 2.0;
             if (hit.distSq < 0.72 * 0.72 && hit.yAtClosest > this.player.pos.y + 0.1 && hit.yAtClosest < this.player.pos.y + playerHitHeight) {
@@ -8826,7 +10927,7 @@
 
           // Botlara İsabet
           for (const bot of this.bots) {
-            if (!bot.activeInMatch || bot.dead || bot.team === p.team || !bot.hasLeftSafeZone) continue;
+            if (!bot.activeInMatch || bot.dead || bot.team === p.team || !this.isEntityVulnerable(bot.pos, bot.team, bot.hasLeftSafeZone, bot.hasFiredThisLife)) continue;
             const hit = distPointToSegmentSq(bot.pos, prevPos, p.pos);
             if (hit.distSq < 0.72 * 0.72 && hit.yAtClosest > bot.pos.y + 0.1 && hit.yAtClosest < bot.pos.y + 2.15) {
               if (p.isPlayerOwner) this.showHitmarker();
